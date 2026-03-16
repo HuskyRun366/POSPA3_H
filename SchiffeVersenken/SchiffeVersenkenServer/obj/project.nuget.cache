@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "xK0P727hurY=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\clemens\\Downloads\\SchiffeVersenken (1)\\SchiffeVersenken\\SchiffeVersenkenServer\\SchiffeVersenkenServer.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\clemens\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.25\\microsoft.windowsdesktop.app.ref.8.0.25.nupkg.sha512",
+    "C:\\Users\\clemens\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.25\\microsoft.netcore.app.ref.8.0.25.nupkg.sha512",
+    "C:\\Users\\clemens\\.nuget\\packages\\microsoft.netcore.app.host.win-arm64\\8.0.25\\microsoft.netcore.app.host.win-arm64.8.0.25.nupkg.sha512",
+    "C:\\Users\\clemens\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.25\\microsoft.aspnetcore.app.ref.8.0.25.nupkg.sha512"
+  ],
+  "logs": []
+}

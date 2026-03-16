@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LINQ & linq2db mit SQLite – Interaktive Lernunterlage</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --bg2: #181a24;
+  --bg3: #1e2130;
+  --surface: #252839;
+  --border: #2e3148;
+  --text: #e2e4ed;
+  --text2: #9a9cb8;
+  --accent: #6c9cfc;
+  --accent2: #4ecdc4;
+  --accent3: #ff6b8a;
+  --green: #4ecdc4;
+  --orange: #ffb347;
+  --code-bg: #12141e;
+  --shadow: 0 4px 24px rgba(0,0,0,.4);
+  --radius: 12px;
+}
+[data-theme="light"] {
+  --bg: #f4f5f9;
+  --bg2: #ffffff;
+  --bg3: #edeef4;
+  --surface: #ffffff;
+  --border: #dcdee8;
+  --text: #1a1c2e;
+  --text2: #6b6e8a;
+  --accent: #4a7cf5;
+  --accent2: #2eb8ad;
+  --accent3: #e84d6d;
+  --green: #2eb8ad;
+  --orange: #e89b30;
+  --code-bg: #f0f1f7;
+  --shadow: 0 4px 24px rgba(0,0,0,.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  transition: background .3s, color .3s;
+}
+/* ── Sidebar ── */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: 280px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  padding: 28px 20px;
+  overflow-y: auto;
+  z-index: 100;
+  transition: transform .3s, background .3s;
+}
+.sidebar.closed { transform: translateX(-280px); }
+.sidebar-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.3rem;
+  color: var(--accent);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sidebar-logo .icon { font-size: 1.5rem; }
+.sidebar-sub {
+  font-size: .78rem;
+  color: var(--text2);
+  margin-bottom: 28px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.nav-section {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text2);
+  margin: 20px 0 8px;
+  font-weight: 600;
+}
+.nav-link {
+  display: block;
+  padding: 8px 14px;
+  border-radius: 8px;
+  color: var(--text2);
+  text-decoration: none;
+  font-size: .88rem;
+  font-weight: 500;
+  transition: all .2s;
+  margin-bottom: 2px;
+}
+.nav-link:hover { background: var(--bg3); color: var(--text); }
+.nav-link.active { background: var(--accent); color: #fff; }
+/* ── Main ── */
+.main {
+  margin-left: 280px;
+  padding: 40px 48px 80px;
+  max-width: 960px;
+  transition: margin .3s;
+}
+.sidebar.closed ~ .main { margin-left: 0; }
+/* ── Top bar ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 40px;
+}
+.menu-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 1.3rem;
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s;
+}
+.menu-btn:hover { border-color: var(--accent); }
+.theme-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 1.1rem;
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.theme-btn:hover { border-color: var(--accent); }
+/* ── Sections ── */
+.section {
+  display: none;
+  animation: fadeUp .4s ease;
+}
+.section.active { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.2rem;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+h1 .hl { color: var(--accent); }
+.section-desc {
+  font-size: 1.05rem;
+  color: var(--text2);
+  margin-bottom: 32px;
+  max-width: 640px;
+}
+h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 32px 0 14px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2 .badge {
+  font-size: .65rem;
+  background: var(--accent);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 20px 0 10px;
+  color: var(--accent);
+}
+p { margin-bottom: 14px; color: var(--text); }
+/* ── Code blocks ── */
+.code-block {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin: 14px 0 20px;
+  overflow-x: auto;
+  position: relative;
+}
+.code-block code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .82rem;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre;
+}
+.code-label {
+  position: absolute;
+  top: 10px; right: 14px;
+  font-size: .65rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text2);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+}
+.copy-btn {
+  position: absolute;
+  bottom: 10px; right: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-size: .72rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all .2s;
+}
+.copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+/* keywords */
+.kw { color: #c792ea; }
+.str { color: #c3e88d; }
+.cm { color: #546e7a; font-style: italic; }
+.fn { color: #82aaff; }
+.tp { color: #ffcb6b; }
+.num { color: #f78c6c; }
+/* ── Info boxes ── */
+.info-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  margin: 18px 0;
+}
+.info-box.tip { border-left-color: var(--green); }
+.info-box.warn { border-left-color: var(--orange); }
+.info-box.important { border-left-color: var(--accent3); }
+.info-box-title {
+  font-weight: 700;
+  font-size: .85rem;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  margin-bottom: 6px;
+}
+.info-box.tip .info-box-title { color: var(--green); }
+.info-box.warn .info-box-title { color: var(--orange); }
+.info-box.important .info-box-title { color: var(--accent3); }
+/* ── Cards grid ── */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 18px 0;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: border-color .2s, transform .2s;
+}
+.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.card-icon { font-size: 1.6rem; margin-bottom: 10px; }
+.card-title { font-weight: 700; margin-bottom: 6px; }
+.card-text { font-size: .88rem; color: var(--text2); }
+/* ── Steps ── */
+.step {
+  display: flex;
+  gap: 18px;
+  margin: 18px 0;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.step-num {
+  flex-shrink: 0;
+  width: 36px; height: 36px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  font-size: .9rem;
+}
+.step-content { flex: 1; }
+.step-content p:last-child { margin-bottom: 0; }
+/* ── Accordion ── */
+.accordion {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin: 14px 0;
+  overflow: hidden;
+}
+.acc-header {
+  background: var(--surface);
+  padding: 16px 20px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background .2s;
+  user-select: none;
+}
+.acc-header:hover { background: var(--bg3); }
+.acc-arrow { transition: transform .3s; }
+.acc-header.open .acc-arrow { transform: rotate(180deg); }
+.acc-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .35s ease;
+}
+.acc-body-inner { padding: 0 20px 20px; }
+/* ── Flashcards ── */
+.flashcard-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  margin: 24px 0;
+}
+.flashcard {
+  width: 100%;
+  max-width: 520px;
+  min-height: 200px;
+  perspective: 1000px;
+  cursor: pointer;
+}
+.flashcard-inner {
+  width: 100%;
+  min-height: 200px;
+  position: relative;
+  transition: transform .5s;
+  transform-style: preserve-3d;
+}
+.flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  text-align: center;
+}
+.flashcard-front {
+  background: var(--surface);
+}
+.flashcard-back {
+  background: var(--bg3);
+  transform: rotateY(180deg);
+}
+.flashcard-front .q-label {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+.flashcard-back .a-label {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--green);
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+.flashcard-text {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.fc-nav {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.fc-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  transition: all .2s;
+}
+.fc-btn:hover { border-color: var(--accent); color: var(--accent); }
+.fc-counter { color: var(--text2); font-size: .88rem; }
+/* ── Quiz ── */
+.quiz-q {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin: 18px 0;
+}
+.quiz-q-text {
+  font-weight: 600;
+  margin-bottom: 14px;
+  font-size: 1rem;
+}
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all .2s;
+  font-size: .9rem;
+}
+.quiz-opt:hover { border-color: var(--accent); background: var(--bg3); }
+.quiz-opt.correct { border-color: var(--green); background: rgba(78,205,196,.12); color: var(--green); }
+.quiz-opt.wrong { border-color: var(--accent3); background: rgba(255,107,138,.1); color: var(--accent3); }
+.quiz-opt.disabled { pointer-events: none; }
+.quiz-explain {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: .88rem;
+  display: none;
+}
+.quiz-explain.show { display: block; background: var(--bg3); color: var(--text2); }
+.quiz-score {
+  text-align: center;
+  padding: 20px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-top: 20px;
+}
+/* ── Table ── */
+.tbl-wrap {
+  overflow-x: auto;
+  margin: 14px 0 20px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th, td {
+  text-align: left;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: .88rem;
+}
+th {
+  font-weight: 600;
+  color: var(--accent);
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+td code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .8rem;
+  background: var(--code-bg);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+/* ── Responsive ── */
+@media (max-width: 800px) {
+  .sidebar { transform: translateX(-280px); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; padding: 24px 20px 60px; }
+  h1 { font-size: 1.7rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo"><span class="icon">🗃️</span> linq2db Guide</div>
+  <div class="sidebar-sub">LINQ & SQLite in C# – einfach erklärt</div>
+
+  <div class="nav-section">Grundlagen</div>
+  <a class="nav-link active" href="#" data-target="intro">Überblick</a>
+  <a class="nav-link" href="#" data-target="linq">LINQ Basics</a>
+
+  <div class="nav-section">Setup</div>
+  <a class="nav-link" href="#" data-target="setup">Projekt einrichten</a>
+  <a class="nav-link" href="#" data-target="cli">CLI Tool (Scaffolding)</a>
+
+  <div class="nav-section">Praxis</div>
+  <a class="nav-link" href="#" data-target="model">Modelle & Mapping</a>
+  <a class="nav-link" href="#" data-target="crud">CRUD Operationen</a>
+  <a class="nav-link" href="#" data-target="queries">Queries & Joins</a>
+
+  <div class="nav-section">Vertiefung</div>
+  <a class="nav-link" href="#" data-target="tipps">Tipps & Tricks</a>
+  <a class="nav-link" href="#" data-target="flashcards">Flashcards</a>
+  <a class="nav-link" href="#" data-target="quiz">Quiz</a>
+</nav>
+
+<!-- Main -->
+<div class="main" id="main">
+  <div class="topbar">
+    <button class="menu-btn" id="menuBtn" title="Menü">☰</button>
+    <button class="theme-btn" id="themeBtn" title="Theme wechseln">🌓</button>
+  </div>
+
+  <!-- ═══════════ INTRO ═══════════ -->
+  <div class="section active" id="intro">
+    <h1>LINQ & <span class="hl">linq2db</span> mit SQLite</h1>
+    <p class="section-desc">Lerne, wie du mit C# typsicher und elegant auf SQLite-Datenbanken zugreifen kannst – ganz ohne schweres ORM wie Entity Framework.</p>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">🔗</div>
+        <div class="card-title">LINQ</div>
+        <div class="card-text">Language Integrated Query – Abfragen direkt in C# schreiben, typsicher und mit IntelliSense.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <div class="card-title">linq2db</div>
+        <div class="card-text">Leichtgewichtiger Data Access Layer. Generiert SQL direkt aus LINQ – kein Change-Tracking-Overhead.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📦</div>
+        <div class="card-title">SQLite</div>
+        <div class="card-text">Dateibasierte Datenbank. Kein Server nötig – perfekt für Desktop-Apps, Prototypen und Tests.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🛠️</div>
+        <div class="card-title">CLI Tool</div>
+        <div class="card-text">dotnet-Tool das aus einer bestehenden DB automatisch C#-Modellklassen generiert (Scaffolding).</div>
+      </div>
+    </div>
+
+    <h2>Warum linq2db statt Entity Framework?</h2>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Eigenschaft</th><th>linq2db</th><th>EF Core</th></tr></thead>
+        <tbody>
+          <tr><td>Architektur</td><td>Micro-ORM / Data Access</td><td>Volles ORM</td></tr>
+          <tr><td>SQL-Kontrolle</td><td>Sehr hoch, nah am SQL</td><td>Abstrahierter</td></tr>
+          <tr><td>Change Tracking</td><td>❌ Nein</td><td>✅ Ja</td></tr>
+          <tr><td>Performance</td><td>Sehr schnell</td><td>Gut (mit Overhead)</td></tr>
+          <tr><td>Lernkurve</td><td>Einfach wenn LINQ bekannt</td><td>Steiler (Migrations etc.)</td></tr>
+          <tr><td>Scaffolding</td><td>CLI Tool</td><td>dotnet ef scaffold</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="info-box tip">
+      <div class="info-box-title">💡 Tipp</div>
+      linq2db ist ideal wenn du SQL liebst und maximale Kontrolle willst. Es generiert sauberes SQL und hat keinen versteckten Overhead.
+    </div>
+  </div>
+
+  <!-- ═══════════ LINQ BASICS ═══════════ -->
+  <div class="section" id="linq">
+    <h1>LINQ <span class="hl">Basics</span></h1>
+    <p class="section-desc">LINQ ist eine Abfragesprache die direkt in C# eingebaut ist. Du kannst damit Collections, Arrays und – über linq2db – auch Datenbanken abfragen.</p>
+
+    <h2>Zwei Schreibweisen</h2>
+    <p>Es gibt die <strong>Query Syntax</strong> (sieht aus wie SQL) und die <strong>Method Syntax</strong> (mit Lambda-Ausdrücken). Beide machen dasselbe.</p>
+
+    <div class="code-block">
+      <span class="code-label">Query Syntax</span>
+      <code><span class="kw">var</span> result = <span class="kw">from</span> s <span class="kw">in</span> students
+              <span class="kw">where</span> s.Age > <span class="num">18</span>
+              <span class="kw">orderby</span> s.Name
+              <span class="kw">select</span> s;</code>
+    </div>
+
+    <div class="code-block">
+      <span class="code-label">Method Syntax</span>
+      <code><span class="kw">var</span> result = students
+    .<span class="fn">Where</span>(s => s.Age > <span class="num">18</span>)
+    .<span class="fn">OrderBy</span>(s => s.Name);</code>
+    </div>
+
+    <div class="info-box">
+      <div class="info-box-title">ℹ️ Hinweis</div>
+      Bei linq2db wird die <strong>Method Syntax</strong> bevorzugt verwendet. Die meisten Beispiele nutzen Lambdas.
+    </div>
+
+    <h2>Die wichtigsten LINQ-Methoden</h2>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Methode</th><th>Was sie tut</th><th>Beispiel</th></tr></thead>
+        <tbody>
+          <tr><td><code>Where()</code></td><td>Filtert Elemente</td><td><code>.Where(x => x.Active)</code></td></tr>
+          <tr><td><code>Select()</code></td><td>Projiziert / transformiert</td><td><code>.Select(x => x.Name)</code></td></tr>
+          <tr><td><code>OrderBy()</code></td><td>Sortiert aufsteigend</td><td><code>.OrderBy(x => x.Date)</code></td></tr>
+          <tr><td><code>First()</code></td><td>Erstes Element (Exception wenn leer)</td><td><code>.First()</code></td></tr>
+          <tr><td><code>FirstOrDefault()</code></td><td>Erstes Element oder null</td><td><code>.FirstOrDefault()</code></td></tr>
+          <tr><td><code>Count()</code></td><td>Anzahl der Elemente</td><td><code>.Count(x => x.Active)</code></td></tr>
+          <tr><td><code>Any()</code></td><td>Gibt es mindestens ein Element?</td><td><code>.Any(x => x.Age > 18)</code></td></tr>
+          <tr><td><code>GroupBy()</code></td><td>Gruppiert nach Schlüssel</td><td><code>.GroupBy(x => x.City)</code></td></tr>
+          <tr><td><code>Join()</code></td><td>Verbindet zwei Quellen</td><td>→ siehe Queries-Sektion</td></tr>
+          <tr><td><code>ToList()</code></td><td>Materialisiert die Abfrage</td><td><code>.ToList()</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Deferred Execution – Wichtig!</h2>
+    <p>LINQ-Abfragen werden <strong>erst ausgeführt wenn du die Daten brauchst</strong> (z.B. bei <code>ToList()</code>, <code>foreach</code>, <code>Count()</code>). Das heißt du baust nur einen „Plan" auf.</p>
+
+    <div class="code-block">
+      <span class="code-label">C#</span>
+      <code><span class="cm">// Hier wird noch NICHTS abgefragt!</span>
+<span class="kw">var</span> query = db.Products.<span class="fn">Where</span>(p => p.Price > <span class="num">10</span>);
+
+<span class="cm">// JETZT wird das SQL ausgeführt:</span>
+<span class="kw">var</span> list = query.<span class="fn">ToList</span>();</code>
+    </div>
+
+    <div class="info-box tip">
+      <div class="info-box-title">💡 Warum ist das gut?</div>
+      Du kannst Abfragen Stück für Stück zusammenbauen und dann einmal ausführen. linq2db übersetzt dann alles in ein optimiertes SQL-Statement.
+    </div>
+  </div>
+
+  <!-- ═══════════ SETUP ═══════════ -->
+  <div class="section" id="setup">
+    <h1>Projekt <span class="hl">einrichten</span></h1>
+    <p class="section-desc">In 3 Schritten zum ersten linq2db-Projekt mit SQLite.</p>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>Neues Konsolen-Projekt erstellen</strong>
+        <div class="code-block">
+          <code>dotnet new console -n MeinProjekt
+cd MeinProjekt</code>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>NuGet-Pakete installieren</strong>
+        <div class="code-block">
+          <code>dotnet add package linq2db
+dotnet add package Microsoft.Data.Sqlite</code>
+        </div>
+        <div class="info-box tip">
+          <div class="info-box-title">💡 Info</div>
+          <code>Microsoft.Data.Sqlite</code> ist der ADO.NET Provider für SQLite. linq2db nutzt den unter der Haube für die Verbindung.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>DataConnection-Klasse erstellen</strong>
+        <p>Das ist dein „Einstiegspunkt" zur Datenbank – ähnlich wie ein <code>DbContext</code> in EF.</p>
+        <div class="code-block">
+          <span class="code-label">AppDB.cs</span>
+          <code><span class="kw">using</span> LinqToDB;
+<span class="kw">using</span> LinqToDB.Data;
+
+<span class="kw">public class</span> <span class="tp">AppDB</span> : <span class="tp">DataConnection</span>
+{
+    <span class="kw">public</span> <span class="tp">AppDB</span>()
+        : <span class="kw">base</span>(
+            <span class="tp">ProviderName</span>.SQLiteMS,   <span class="cm">// MS = Microsoft.Data.Sqlite</span>
+            <span class="str">"Data Source=meine.db"</span>)
+    { }
+
+    <span class="cm">// Jede Tabelle als Property:</span>
+    <span class="kw">public</span> ITable&lt;<span class="tp">Product</span>&gt; Products => <span class="fn">GetTable</span>&lt;<span class="tp">Product</span>&gt;();
+    <span class="kw">public</span> ITable&lt;<span class="tp">Category</span>&gt; Categories => <span class="fn">GetTable</span>&lt;<span class="tp">Category</span>&gt;();
+}</code>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box warn">
+      <div class="info-box-title">⚠️ Connection String</div>
+      <code>Data Source=meine.db</code> erstellt die SQLite-Datei im Projektordner. Für einen absoluten Pfad: <code>Data Source=C:/data/meine.db</code>
+    </div>
+  </div>
+
+  <!-- ═══════════ CLI TOOL ═══════════ -->
+  <div class="section" id="cli">
+    <h1>Das <span class="hl">CLI Tool</span></h1>
+    <p class="section-desc">Das linq2db CLI-Tool liest eine bestehende Datenbank und generiert automatisch C#-Klassen (Scaffolding). Spart enorm viel Tipparbeit.</p>
+
+    <h2>Installation <span class="badge">einmalig</span></h2>
+    <div class="code-block">
+      <code>dotnet tool install -g linq2db.cli</code>
+    </div>
+    <p>Danach hast du den Befehl <code>dotnet-linq2db</code> bzw. <code>dotnet linq2db</code> global verfügbar.</p>
+
+    <h2>Scaffolding ausführen</h2>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>JSON-Konfigdatei erstellen</strong>
+        <p>Erstelle eine Datei <code>linq2db.json</code> im Projekt:</p>
+        <div class="code-block">
+          <span class="code-label">linq2db.json</span>
+          <code>{
+  <span class="str">"General"</span>: {
+    <span class="str">"Provider"</span>: <span class="str">"SQLite.MS"</span>,
+    <span class="str">"ConnectionString"</span>: <span class="str">"Data Source=meine.db"</span>,
+    <span class="str">"Output"</span>: <span class="str">"Models"</span>
+  }
+}</code>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>Scaffold-Befehl ausführen</strong>
+        <div class="code-block">
+          <code>dotnet linq2db scaffold -i linq2db.json</code>
+        </div>
+        <p>Das Tool liest die DB, erkennt alle Tabellen und erstellt C#-Klassen im <code>Models/</code> Ordner.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>Ergebnis</strong>
+        <p>Du bekommst automatisch generierte Dateien wie:</p>
+        <div class="code-block">
+          <code>Models/
+├── AppDB.cs           <span class="cm">// DataConnection mit allen Tables</span>
+├── Product.cs         <span class="cm">// Modell-Klasse mit Attributen</span>
+└── Category.cs        <span class="cm">// Modell-Klasse mit Attributen</span></code>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box tip">
+      <div class="info-box-title">💡 Wann ist das CLI nützlich?</div>
+      Wenn du eine <strong>bestehende Datenbank</strong> hast und nicht jede Tabelle von Hand als C#-Klasse schreiben willst. Besonders bei 10+ Tabellen spart das Stunden.
+    </div>
+
+    <h2>Wichtige CLI-Optionen</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>JSON-Key</th><th>Beschreibung</th></tr></thead>
+        <tbody>
+          <tr><td><code>"Provider"</code></td><td>DB-Provider, z.B. <code>"SQLite.MS"</code>, <code>"SqlServer"</code>, <code>"PostgreSQL"</code></td></tr>
+          <tr><td><code>"ConnectionString"</code></td><td>Verbindung zur DB</td></tr>
+          <tr><td><code>"Output"</code></td><td>Zielordner für generierte Dateien</td></tr>
+          <tr><td><code>"Namespace"</code></td><td>Namespace der generierten Klassen</td></tr>
+          <tr><td><code>"DataContextName"</code></td><td>Name der DataConnection-Klasse</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="accordion">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        Vollständigeres JSON-Beispiel
+        <span class="acc-arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-body-inner">
+          <div class="code-block">
+            <span class="code-label">linq2db.json</span>
+            <code>{
+  <span class="str">"General"</span>: {
+    <span class="str">"Provider"</span>: <span class="str">"SQLite.MS"</span>,
+    <span class="str">"ConnectionString"</span>: <span class="str">"Data Source=schule.db"</span>,
+    <span class="str">"Output"</span>: <span class="str">"Data/Models"</span>,
+    <span class="str">"Namespace"</span>: <span class="str">"MeinProjekt.Data"</span>,
+    <span class="str">"DataContextName"</span>: <span class="str">"SchuleDB"</span>
+  }
+}</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ MODEL ═══════════ -->
+  <div class="section" id="model">
+    <h1>Modelle & <span class="hl">Mapping</span></h1>
+    <p class="section-desc">Jede DB-Tabelle wird als C#-Klasse abgebildet. linq2db nutzt Attribute um das Mapping zu definieren.</p>
+
+    <h2>Einfaches Modell</h2>
+    <div class="code-block">
+      <span class="code-label">Product.cs</span>
+      <code><span class="kw">using</span> LinqToDB.Mapping;
+
+[<span class="fn">Table</span>(<span class="str">"Products"</span>)]
+<span class="kw">public class</span> <span class="tp">Product</span>
+{
+    [<span class="fn">PrimaryKey</span>, <span class="fn">Identity</span>]
+    [<span class="fn">Column</span>(<span class="str">"Id"</span>)]
+    <span class="kw">public int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [<span class="fn">Column</span>(<span class="str">"Name"</span>), <span class="fn">NotNull</span>]
+    <span class="kw">public string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="str">""</span>;
+
+    [<span class="fn">Column</span>(<span class="str">"Price"</span>)]
+    <span class="kw">public decimal</span> Price { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [<span class="fn">Column</span>(<span class="str">"CategoryId"</span>)]
+    <span class="kw">public int</span> CategoryId { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</code>
+    </div>
+
+    <h2>Die wichtigsten Attribute</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Attribut</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr><td><code>[Table("...")]</code></td><td>Name der DB-Tabelle</td></tr>
+          <tr><td><code>[Column("...")]</code></td><td>Name der DB-Spalte</td></tr>
+          <tr><td><code>[PrimaryKey]</code></td><td>Markiert den Primary Key</td></tr>
+          <tr><td><code>[Identity]</code></td><td>Auto-Increment (AUTOINCREMENT in SQLite)</td></tr>
+          <tr><td><code>[NotNull]</code></td><td>Spalte darf nicht NULL sein</td></tr>
+          <tr><td><code>[Nullable]</code></td><td>Spalte darf NULL sein</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="info-box">
+      <div class="info-box-title">ℹ️ Konvention vs. Attribut</div>
+      Wenn der Property-Name dem Spaltennamen entspricht, kannst du <code>[Column]</code> weglassen. Also <code>public int Id</code> mappt automatisch auf Spalte <code>Id</code>.
+    </div>
+
+    <h2>Modell für Category</h2>
+    <div class="code-block">
+      <span class="code-label">Category.cs</span>
+      <code>[<span class="fn">Table</span>(<span class="str">"Categories"</span>)]
+<span class="kw">public class</span> <span class="tp">Category</span>
+{
+    [<span class="fn">PrimaryKey</span>, <span class="fn">Identity</span>]
+    <span class="kw">public int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [<span class="fn">Column</span>, <span class="fn">NotNull</span>]
+    <span class="kw">public string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="str">""</span>;
+}</code>
+    </div>
+  </div>
+
+  <!-- ═══════════ CRUD ═══════════ -->
+  <div class="section" id="crud">
+    <h1><span class="hl">CRUD</span> Operationen</h1>
+    <p class="section-desc">Create, Read, Update, Delete – die vier Grundoperationen.</p>
+
+    <h2>🟢 Create – Einfügen</h2>
+    <div class="code-block">
+      <span class="code-label">C#</span>
+      <code><span class="kw">using var</span> db = <span class="kw">new</span> <span class="tp">AppDB</span>();
+
+<span class="cm">// Ein Objekt einfügen</span>
+db.<span class="fn">Insert</span>(<span class="kw">new</span> <span class="tp">Product</span>
+{
+    Name = <span class="str">"Laptop"</span>,
+    Price = <span class="num">999.99m</span>,
+    CategoryId = <span class="num">1</span>
+});
+
+<span class="cm">// Insert und neue ID zurückbekommen</span>
+<span class="kw">int</span> newId = db.<span class="fn">InsertWithInt32Identity</span>(<span class="kw">new</span> <span class="tp">Product</span>
+{
+    Name = <span class="str">"Maus"</span>,
+    Price = <span class="num">29.99m</span>,
+    CategoryId = <span class="num">2</span>
+});</code>
+    </div>
+
+    <h2>🔵 Read – Abfragen</h2>
+    <div class="code-block">
+      <span class="code-label">C#</span>
+      <code><span class="kw">using var</span> db = <span class="kw">new</span> <span class="tp">AppDB</span>();
+
+<span class="cm">// Alle Produkte</span>
+<span class="kw">var</span> alle = db.Products.<span class="fn">ToList</span>();
+
+<span class="cm">// Mit Filter</span>
+<span class="kw">var</span> teuer = db.Products
+    .<span class="fn">Where</span>(p => p.Price > <span class="num">100</span>)
+    .<span class="fn">OrderBy</span>(p => p.Name)
+    .<span class="fn">ToList</span>();
+
+<span class="cm">// Ein einzelnes Produkt</span>
+<span class="kw">var</span> laptop = db.Products
+    .<span class="fn">FirstOrDefault</span>(p => p.Name == <span class="str">"Laptop"</span>);</code>
+    </div>
+
+    <h2>🟡 Update – Ändern</h2>
+    <div class="code-block">
+      <span class="code-label">C#</span>
+      <code><span class="kw">using var</span> db = <span class="kw">new</span> <span class="tp">AppDB</span>();
+
+<span class="cm">// Variante 1: Ganzes Objekt updaten (braucht PK)</span>
+db.<span class="fn">Update</span>(<span class="kw">new</span> <span class="tp">Product</span>
+{
+    Id = <span class="num">1</span>,
+    Name = <span class="str">"Gaming Laptop"</span>,
+    Price = <span class="num">1299.99m</span>,
+    CategoryId = <span class="num">1</span>
+});
+
+<span class="cm">// Variante 2: Gezieltes Update (effizienter)</span>
+db.Products
+    .<span class="fn">Where</span>(p => p.Id == <span class="num">1</span>)
+    .<span class="fn">Set</span>(p => p.Price, <span class="num">1199.99m</span>)
+    .<span class="fn">Update</span>();</code>
+    </div>
+
+    <h2>🔴 Delete – Löschen</h2>
+    <div class="code-block">
+      <span class="code-label">C#</span>
+      <code><span class="kw">using var</span> db = <span class="kw">new</span> <span class="tp">AppDB</span>();
+
+<span class="cm">// Nach Objekt (braucht PK)</span>
+db.<span class="fn">Delete</span>(<span class="kw">new</span> <span class="tp">Product</span> { Id = <span class="num">5</span> });
+
+<span class="cm">// Nach Bedingung</span>
+db.Products
+    .<span class="fn">Where</span>(p => p.Price == <span class="num">0</span>)
+    .<span class="fn">Delete</span>();</code>
+    </div>
+
+    <div class="info-box tip">
+      <div class="info-box-title">💡 using var</div>
+      <code>using var db = new AppDB();</code> sorgt dafür, dass die DB-Verbindung automatisch geschlossen wird wenn der Scope endet. Immer verwenden!
+    </div>
+  </div>
+
+  <!-- ═══════════ QUERIES ═══════════ -->
+  <div class="section" id="queries">
+    <h1>Queries & <span class="hl">Joins</span></h1>
+    <p class="section-desc">Komplexere Abfragen mit Filtern, Joins, Gruppierungen und Subqueries.</p>
+
+    <h2>Inner Join</h2>
+    <p>Produkte mit ihren Kategorien verbinden:</p>
+    <div class="code-block">
+      <span class="code-label">C#</span>
+      <code><span class="kw">var</span> result = <span class="kw">from</span> p <span class="kw">in</span> db.Products
+              <span class="kw">join</span> c <span class="kw">in</span> db.Categories
+                <span class="kw">on</span> p.CategoryId <span class="kw">equals</span> c.Id
+              <span class="kw">select new</span>
+              {
+                  p.Name,
+                  p.Price,
+                  Category = c.Name
+              };
+
+<span class="kw">foreach</span> (<span class="kw">var</span> item <span class="kw">in</span> result)
+    Console.<span class="fn">WriteLine</span>(<span class="str">$"{item.Name} ({item.Category}): {item.Price}€"</span>);</code>
+    </div>
+
+    <h2>Dasselbe als Method Syntax</h2>
+    <div class="code-block">
+      <span class="code-label">C#</span>
+      <code><span class="kw">var</span> result = db.Products
+    .<span class="fn">InnerJoin</span>(db.Categories,
+        (p, c) => p.CategoryId == c.Id,
+        (p, c) => <span class="kw">new</span> { p.Name, p.Price, Category = c.Name });</code>
+    </div>
+
+    <h2>GroupBy – Gruppieren</h2>
+    <div class="code-block">
+      <span class="code-label">C#</span>
+      <code><span class="cm">// Durchschnittspreis pro Kategorie</span>
+<span class="kw">var</span> stats = db.Products
+    .<span class="fn">GroupBy</span>(p => p.CategoryId)
+    .<span class="fn">Select</span>(g => <span class="kw">new</span>
+    {
+        CategoryId = g.Key,
+        Anzahl     = g.<span class="fn">Count</span>(),
+        AvgPreis   = g.<span class="fn">Average</span>(p => p.Price)
+    })
+    .<span class="fn">ToList</span>();</code>
+    </div>
+
+    <h2>Subquery / Verschachtelung</h2>
+    <div class="code-block">
+      <span class="code-label">C#</span>
+      <code><span class="cm">// Alle Produkte in Kategorien die "Elektronik" heißen</span>
+<span class="kw">var</span> elektronik = db.Products
+    .<span class="fn">Where</span>(p => db.Categories
+        .<span class="fn">Where</span>(c => c.Name == <span class="str">"Elektronik"</span>)
+        .<span class="fn">Select</span>(c => c.Id)
+        .<span class="fn">Contains</span>(p.CategoryId))
+    .<span class="fn">ToList</span>();</code>
+    </div>
+
+    <div class="info-box">
+      <div class="info-box-title">ℹ️ SQL anschauen</div>
+      Du kannst dir das generierte SQL ausgeben lassen um zu sehen was linq2db genau macht:
+      <div class="code-block" style="margin-top:10px">
+        <code><span class="kw">var</span> sql = db.Products
+    .<span class="fn">Where</span>(p => p.Price > <span class="num">100</span>)
+    .<span class="fn">ToString</span>();
+
+Console.<span class="fn">WriteLine</span>(sql);</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ TIPPS ═══════════ -->
+  <div class="section" id="tipps">
+    <h1>Tipps & <span class="hl">Tricks</span></h1>
+    <p class="section-desc">Nützliches Wissen für die Praxis.</p>
+
+    <div class="accordion">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        Tabelle per Code erstellen (ohne Migration)
+        <span class="acc-arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-body-inner">
+          <p>Für einfache Projekte kannst du die Tabelle direkt mit SQL erstellen:</p>
+          <div class="code-block">
+            <code><span class="kw">using var</span> db = <span class="kw">new</span> <span class="tp">AppDB</span>();
+
+db.<span class="fn">Execute</span>(<span class="str">@"
+    CREATE TABLE IF NOT EXISTS Products (
+        Id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        Name        TEXT    NOT NULL,
+        Price       REAL    NOT NULL DEFAULT 0,
+        CategoryId  INTEGER NOT NULL
+    )"</span>);</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        Bulk Insert – Viele Datensätze auf einmal
+        <span class="acc-arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-body-inner">
+          <div class="code-block">
+            <code><span class="kw">var</span> products = <span class="kw">new</span> List&lt;<span class="tp">Product</span>&gt;
+{
+    <span class="kw">new</span>() { Name = <span class="str">"USB Stick"</span>, Price = <span class="num">12</span>, CategoryId = <span class="num">2</span> },
+    <span class="kw">new</span>() { Name = <span class="str">"Monitor"</span>,   Price = <span class="num">349</span>, CategoryId = <span class="num">1</span> },
+    <span class="kw">new</span>() { Name = <span class="str">"Tastatur"</span>,  Price = <span class="num">79</span>, CategoryId = <span class="num">2</span> },
+};
+
+db.<span class="fn">BulkCopy</span>(products);</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        Transactions – Mehrere Operationen sicher ausführen
+        <span class="acc-arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-body-inner">
+          <div class="code-block">
+            <code><span class="kw">using var</span> db = <span class="kw">new</span> <span class="tp">AppDB</span>();
+<span class="kw">using var</span> tx = db.<span class="fn">BeginTransaction</span>();
+
+<span class="kw">try</span>
+{
+    db.<span class="fn">Insert</span>(<span class="kw">new</span> <span class="tp">Product</span> { Name = <span class="str">"A"</span>, Price = <span class="num">10</span>, CategoryId = <span class="num">1</span> });
+    db.<span class="fn">Insert</span>(<span class="kw">new</span> <span class="tp">Product</span> { Name = <span class="str">"B"</span>, Price = <span class="num">20</span>, CategoryId = <span class="num">1</span> });
+    tx.<span class="fn">Commit</span>();
+}
+<span class="kw">catch</span>
+{
+    tx.<span class="fn">Rollback</span>();
+    <span class="kw">throw</span>;
+}</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        Raw SQL ausführen
+        <span class="acc-arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-body-inner">
+          <div class="code-block">
+            <code><span class="cm">// SQL direkt ausführen</span>
+db.<span class="fn">Execute</span>(<span class="str">"DELETE FROM Products WHERE Price = 0"</span>);
+
+<span class="cm">// SQL-Query mit Ergebnis</span>
+<span class="kw">var</span> list = db.<span class="fn">Query</span>&lt;<span class="tp">Product</span>&gt;(
+    <span class="str">"SELECT * FROM Products WHERE Price > @price"</span>,
+    <span class="kw">new</span> { price = <span class="num">50</span> }
+).<span class="fn">ToList</span>();</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        Async – Asynchrone Abfragen
+        <span class="acc-arrow">▼</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-body-inner">
+          <p>Alle Methoden gibt es auch als async-Variante:</p>
+          <div class="code-block">
+            <code><span class="kw">var</span> products = <span class="kw">await</span> db.Products
+    .<span class="fn">Where</span>(p => p.Price > <span class="num">100</span>)
+    .<span class="fn">ToListAsync</span>();
+
+<span class="kw">await</span> db.<span class="fn">InsertAsync</span>(<span class="kw">new</span> <span class="tp">Product</span> { <span class="cm">...</span> });</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box important">
+      <div class="info-box-title">🔴 Häufiger Fehler</div>
+      Vergiss nicht <code>.ToList()</code> oder <code>.FirstOrDefault()</code> am Ende deiner Query! Ohne Materialisierung wird nichts ausgeführt (Deferred Execution).
+    </div>
+  </div>
+
+  <!-- ═══════════ FLASHCARDS ═══════════ -->
+  <div class="section" id="flashcards">
+    <h1><span class="hl">Flashcards</span></h1>
+    <p class="section-desc">Klicke auf die Karte um die Antwort zu sehen.</p>
+
+    <div class="flashcard-container">
+      <div class="flashcard" id="flashcard" onclick="document.getElementById('flashcard').classList.toggle('flipped')">
+        <div class="flashcard-inner">
+          <div class="flashcard-face flashcard-front">
+            <div class="q-label">Frage</div>
+            <div class="flashcard-text" id="fc-question"></div>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="a-label">Antwort</div>
+            <div class="flashcard-text" id="fc-answer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="fc-nav">
+        <button class="fc-btn" onclick="prevCard()">← Zurück</button>
+        <span class="fc-counter" id="fc-counter">1 / 10</span>
+        <button class="fc-btn" onclick="nextCard()">Weiter →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ QUIZ ═══════════ -->
+  <div class="section" id="quiz">
+    <h1><span class="hl">Quiz</span></h1>
+    <p class="section-desc">Teste dein Wissen – wähle die richtige Antwort.</p>
+    <div id="quiz-container"></div>
+    <div class="quiz-score" id="quiz-score" style="display:none">
+      <h2 style="margin:0 0 8px">Ergebnis</h2>
+      <p id="score-text" style="font-size:1.2rem;margin:0"></p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── Navigation ──
+const links = document.querySelectorAll('.nav-link');
+const sections = document.querySelectorAll('.section');
+links.forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const target = link.dataset.target;
+    links.forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+    sections.forEach(s => s.classList.remove('active'));
+    document.getElementById(target).classList.add('active');
+    if (window.innerWidth < 800) document.getElementById('sidebar').classList.remove('open');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+
+// ── Menu toggle ──
+document.getElementById('menuBtn').addEventListener('click', () => {
+  const sb = document.getElementById('sidebar');
+  if (window.innerWidth < 800) {
+    sb.classList.toggle('open');
+  } else {
+    sb.classList.toggle('closed');
+  }
+});
+
+// ── Theme ──
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const html = document.documentElement;
+  html.dataset.theme = html.dataset.theme === 'light' ? '' : 'light';
+});
+
+// ── Accordion ──
+function toggleAcc(header) {
+  const body = header.nextElementSibling;
+  const isOpen = header.classList.contains('open');
+  header.classList.toggle('open');
+  body.style.maxHeight = isOpen ? '0' : body.scrollHeight + 'px';
+}
+
+// ── Flashcards ──
+const flashcards = [
+  { q: "Was ist linq2db?", a: "Ein leichtgewichtiger Data Access Layer für .NET der LINQ-Abfragen direkt in SQL übersetzt – ohne ORM-Overhead wie Change Tracking." },
+  { q: "Welchen NuGet-Paket-Namen hat der SQLite Provider?", a: "Microsoft.Data.Sqlite – linq2db nutzt ihn unter der Haube für die SQLite-Verbindung." },
+  { q: "Was ist der ProviderName für SQLite mit Microsoft.Data.Sqlite?", a: "ProviderName.SQLiteMS – das 'MS' steht für den Microsoft-Provider." },
+  { q: "Was macht [PrimaryKey, Identity]?", a: "Markiert die Property als Primärschlüssel mit Auto-Increment (AUTOINCREMENT in SQLite)." },
+  { q: "Was ist Deferred Execution?", a: "Die LINQ-Abfrage wird erst ausgeführt wenn die Daten tatsächlich gebraucht werden (z.B. bei ToList() oder foreach)." },
+  { q: "Wie installiert man das linq2db CLI Tool?", a: "dotnet tool install -g linq2db.cli – danach ist 'dotnet linq2db scaffold' verfügbar." },
+  { q: "Was macht db.InsertWithInt32Identity()?", a: "Fügt ein Objekt ein und gibt die neu generierte ID als int zurück." },
+  { q: "Wie kann man gezielt ein Feld updaten?", a: "Mit .Where().Set(p => p.Field, wert).Update() – effizienter als das ganze Objekt zu updaten." },
+  { q: "Wie sieht man das generierte SQL?", a: "Mit .ToString() auf der Query: var sql = db.Products.Where(...).ToString();" },
+  { q: "Was ist der Unterschied zwischen First() und FirstOrDefault()?", a: "First() wirft eine Exception wenn kein Element gefunden wird. FirstOrDefault() gibt null zurück." }
+];
+let currentCard = 0;
+function showCard() {
+  document.getElementById('fc-question').textContent = flashcards[currentCard].q;
+  document.getElementById('fc-answer').textContent = flashcards[currentCard].a;
+  document.getElementById('fc-counter').textContent = `${currentCard+1} / ${flashcards.length}`;
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+function nextCard() { currentCard = (currentCard + 1) % flashcards.length; showCard(); }
+function prevCard() { currentCard = (currentCard - 1 + flashcards.length) % flashcards.length; showCard(); }
+showCard();
+
+// ── Quiz ──
+const quizData = [
+  {
+    q: "Welches Paket brauchst du für linq2db mit SQLite?",
+    opts: ["EntityFramework.Sqlite", "linq2db + Microsoft.Data.Sqlite", "Dapper + System.Data.SQLite", "linq2db.SQLite"],
+    correct: 1,
+    explain: "Du brauchst 'linq2db' als Data Access Layer und 'Microsoft.Data.Sqlite' als ADO.NET Provider."
+  },
+  {
+    q: "Was erbt deine DB-Klasse in linq2db?",
+    opts: ["DbContext", "DataConnection", "SqlConnection", "DatabaseBase"],
+    correct: 1,
+    explain: "Deine DB-Klasse erbt von LinqToDB.Data.DataConnection – das ist der Einstiegspunkt zu deiner Datenbank."
+  },
+  {
+    q: "Was passiert bei db.Products.Where(p => p.Price > 100)?",
+    opts: ["Die Abfrage wird sofort ausgeführt", "Es wird ein Abfrageplan erstellt (noch keine Ausführung)", "Es wird eine Exception geworfen", "Alle Produkte werden geladen und dann gefiltert"],
+    correct: 1,
+    explain: "Deferred Execution! Der LINQ-Ausdruck baut nur einen Plan auf. Erst bei ToList(), foreach etc. wird SQL generiert und ausgeführt."
+  },
+  {
+    q: "Welches Attribut markiert eine Auto-Increment-Spalte?",
+    opts: ["[AutoIncrement]", "[Identity]", "[Generated]", "[Sequence]"],
+    correct: 1,
+    explain: "[Identity] markiert eine Spalte als Auto-Increment. Wird zusammen mit [PrimaryKey] verwendet."
+  },
+  {
+    q: "Wie führt man das CLI-Scaffolding aus?",
+    opts: ["dotnet ef scaffold", "dotnet linq2db scaffold -i linq2db.json", "linq2db generate", "dotnet scaffold --provider sqlite"],
+    correct: 1,
+    explain: "Nach Installation mit 'dotnet tool install -g linq2db.cli' nutzt du 'dotnet linq2db scaffold -i linq2db.json'."
+  },
+  {
+    q: "Was macht .Set(p => p.Price, 99).Update()?",
+    opts: ["Erstellt ein neues Produkt", "Aktualisiert nur das Price-Feld", "Löscht Produkte mit Price 99", "Gibt den Preis als String zurück"],
+    correct: 1,
+    explain: "Die .Set().Update() Kombination macht ein gezieltes UPDATE auf nur das angegebene Feld – effizienter als das ganze Objekt zu updaten."
+  }
+];
+
+const quizContainer = document.getElementById('quiz-container');
+let answered = 0;
+let score = 0;
+
+quizData.forEach((q, qi) => {
+  const div = document.createElement('div');
+  div.className = 'quiz-q';
+  div.innerHTML = `
+    <div class="quiz-q-text">${qi+1}. ${q.q}</div>
+    <div class="quiz-opts">
+      ${q.opts.map((o, oi) => `<div class="quiz-opt" data-qi="${qi}" data-oi="${oi}" onclick="checkQuiz(this, ${qi}, ${oi})">${o}</div>`).join('')}
+    </div>
+    <div class="quiz-explain" id="qe-${qi}">${q.explain}</div>
+  `;
+  quizContainer.appendChild(div);
+});
+
+function checkQuiz(el, qi, oi) {
+  const opts = document.querySelectorAll(`.quiz-opt[data-qi="${qi}"]`);
+  if (opts[0].classList.contains('disabled')) return;
+  opts.forEach(o => {
+    o.classList.add('disabled');
+    if (parseInt(o.dataset.oi) === quizData[qi].correct) o.classList.add('correct');
+  });
+  if (oi !== quizData[qi].correct) el.classList.add('wrong');
+  else score++;
+  answered++;
+  document.getElementById(`qe-${qi}`).classList.add('show');
+  if (answered === quizData.length) {
+    const scoreDiv = document.getElementById('quiz-score');
+    scoreDiv.style.display = 'block';
+    document.getElementById('score-text').textContent = `${score} von ${quizData.length} richtig! ${score === quizData.length ? '🎉 Perfekt!' : score >= 4 ? '👍 Gut gemacht!' : '📚 Nochmal üben!'}`;
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+﻿<Window x:Class="SchiffeVersenken.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:SchiffeVersenken"
+        xmlns:views="clr-namespace:SchiffeVersenken.Views"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+        
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="30"></RowDefinition>
+            <RowDefinition></RowDefinition>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition></ColumnDefinition>
+            <ColumnDefinition></ColumnDefinition>
+        </Grid.ColumnDefinitions>
+        <Label Grid.Row="0" Grid.Column="0" Name="StatusLabel" Grid.ColumnSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Label.Style>
+                <Style TargetType="Label">
+                    <Setter Property="Content" Value="Platzierungsphase"/>
+                    <Setter Property="Foreground" Value="DarkBlue"/>
+
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Phase}" Value="Waiting">
+                            <Setter Property="Content" Value="Warten auf anderen Spieler"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Phase}" Value="Placement">
+                            <Setter Property="Content" Value="Platzierungsphase – Schiffe setzen"/>
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Phase}" Value="Ready">
+                            <Setter Property="Content" Value="Bereit – Warten auf Gegner"/>
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Phase}" Value="Playing">
+                            <Setter Property="Content" Value="Spielphase!"/>
+                            <Setter Property="Foreground" Value="DarkRed"/>
+                        </DataTrigger>
+
+                        
+                        <DataTrigger Binding="{Binding Phase}" Value="Won">
+                            <Setter Property="Content" Value="Du hast gewonnen"/>
+                            <Setter Property="Foreground" Value="Green"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Phase}" Value="Lost">
+                            <Setter Property="Content" Value="Du hast verloren"/>
+                            <Setter Property="Foreground" Value="Black"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+
+                        </DataTrigger>
+
+                    </Style.Triggers>
+                </Style>
+            </Label.Style>
+        </Label>
+        
+        <Grid Grid.Column="0" Grid.Row="1">
+            <views:EigenesFeld PlacementFinished="EigenesFeld_PlacementFinished"></views:EigenesFeld>
+
+        </Grid>
+        <Grid Grid.Column="1" Grid.Row="1">
+            <views:GegnerFeld></views:GegnerFeld>
+            
+        </Grid>
+        
+    </Grid>
+</Window>

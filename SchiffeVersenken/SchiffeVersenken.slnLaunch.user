@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "Neues Profil",
+    "Projects": [
+      {
+        "Path": "SchiffeVersenken\\SchiffeVersenken.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "SchiffeVersenkenServer\\SchiffeVersenkenServer.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

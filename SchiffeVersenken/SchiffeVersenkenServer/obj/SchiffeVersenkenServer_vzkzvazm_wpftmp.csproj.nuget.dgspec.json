@@ -1,0 +1,145 @@
+{
+  "format": 1,
+  "restore": {
+    "C:\\Users\\Alexander Müllner\\Documents\\Schule\\HTL\\5AHIF\\POS\\C#\\SchiffeVersenken\\SchiffeVersenkenServer\\SchiffeVersenkenServer.csproj": {}
+  },
+  "projects": {
+    "C:\\Users\\Alexander Müllner\\Documents\\Schule\\HTL\\5AHIF\\POS\\C#\\SchiffeVersenken\\NetworkLib\\NetworkLib.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\Alexander Müllner\\Documents\\Schule\\HTL\\5AHIF\\POS\\C#\\SchiffeVersenken\\NetworkLib\\NetworkLib.csproj",
+        "projectName": "NetworkLib",
+        "projectPath": "C:\\Users\\Alexander Müllner\\Documents\\Schule\\HTL\\5AHIF\\POS\\C#\\SchiffeVersenken\\NetworkLib\\NetworkLib.csproj",
+        "packagesPath": "C:\\Users\\Alexander Müllner\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Alexander Müllner\\Documents\\Schule\\HTL\\5AHIF\\POS\\C#\\SchiffeVersenken\\NetworkLib\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\Alexander Müllner\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.308/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "C:\\Users\\Alexander Müllner\\Documents\\Schule\\HTL\\5AHIF\\POS\\C#\\SchiffeVersenken\\SchiffeVersenkenServer\\SchiffeVersenkenServer.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\Alexander Müllner\\Documents\\Schule\\HTL\\5AHIF\\POS\\C#\\SchiffeVersenken\\SchiffeVersenkenServer\\SchiffeVersenkenServer.csproj",
+        "projectName": "SchiffeVersenkenServer",
+        "projectPath": "C:\\Users\\Alexander Müllner\\Documents\\Schule\\HTL\\5AHIF\\POS\\C#\\SchiffeVersenken\\SchiffeVersenkenServer\\SchiffeVersenkenServer.csproj",
+        "packagesPath": "C:\\Users\\Alexander Müllner\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Alexander Müllner\\Documents\\Schule\\HTL\\5AHIF\\POS\\C#\\SchiffeVersenken\\SchiffeVersenkenServer\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\Alexander Müllner\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0-windows"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0-windows7.0": {
+            "targetAlias": "net8.0-windows",
+            "projectReferences": {
+              "C:\\Users\\Alexander Müllner\\Documents\\Schule\\HTL\\5AHIF\\POS\\C#\\SchiffeVersenken\\NetworkLib\\NetworkLib.csproj": {
+                "projectPath": "C:\\Users\\Alexander Müllner\\Documents\\Schule\\HTL\\5AHIF\\POS\\C#\\SchiffeVersenken\\NetworkLib\\NetworkLib.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net8.0-windows7.0": {
+          "targetAlias": "net8.0-windows",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            },
+            "Microsoft.WindowsDesktop.App.WPF": {
+              "privateAssets": "none"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.308/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}

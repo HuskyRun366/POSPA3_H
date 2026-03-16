@@ -1,0 +1,138 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\clemens\\source\\repos\\Bildverwaltung\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{6FE61089-8B7B-0576-E827-62C6D9478D39}|Bildverwaltung.csproj|c:\\users\\clemens\\source\\repos\\bildverwaltung\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6FE61089-8B7B-0576-E827-62C6D9478D39}|Bildverwaltung.csproj|solutionrelative:mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6FE61089-8B7B-0576-E827-62C6D9478D39}|Bildverwaltung.csproj|c:\\users\\clemens\\source\\repos\\bildverwaltung\\pathtoimageconverter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6FE61089-8B7B-0576-E827-62C6D9478D39}|Bildverwaltung.csproj|solutionrelative:pathtoimageconverter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6FE61089-8B7B-0576-E827-62C6D9478D39}|Bildverwaltung.csproj|c:\\users\\clemens\\source\\repos\\bildverwaltung\\inputdialog.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6FE61089-8B7B-0576-E827-62C6D9478D39}|Bildverwaltung.csproj|solutionrelative:inputdialog.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6FE61089-8B7B-0576-E827-62C6D9478D39}|Bildverwaltung.csproj|c:\\users\\clemens\\source\\repos\\bildverwaltung\\selectordialog.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6FE61089-8B7B-0576-E827-62C6D9478D39}|Bildverwaltung.csproj|solutionrelative:selectordialog.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6FE61089-8B7B-0576-E827-62C6D9478D39}|Bildverwaltung.csproj|c:\\users\\clemens\\source\\repos\\bildverwaltung\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{6FE61089-8B7B-0576-E827-62C6D9478D39}|Bildverwaltung.csproj|solutionrelative:mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6FE61089-8B7B-0576-E827-62C6D9478D39}|Bildverwaltung.csproj|c:\\users\\clemens\\source\\repos\\bildverwaltung\\imgpath.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6FE61089-8B7B-0576-E827-62C6D9478D39}|Bildverwaltung.csproj|solutionrelative:imgpath.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6FE61089-8B7B-0576-E827-62C6D9478D39}|Bildverwaltung.csproj|c:\\users\\clemens\\source\\repos\\bildverwaltung\\album.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6FE61089-8B7B-0576-E827-62C6D9478D39}|Bildverwaltung.csproj|solutionrelative:album.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 3,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{e5c86464-96be-4d7c-9a8b-abcb3bbf5f92}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "PathToImageConverter.cs",
+              "DocumentMoniker": "C:\\Users\\clemens\\source\\repos\\Bildverwaltung\\PathToImageConverter.cs",
+              "RelativeDocumentMoniker": "PathToImageConverter.cs",
+              "ToolTip": "C:\\Users\\clemens\\source\\repos\\Bildverwaltung\\PathToImageConverter.cs",
+              "RelativeToolTip": "PathToImageConverter.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAjAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-16T13:08:20.188Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "InputDialog.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\clemens\\source\\repos\\Bildverwaltung\\InputDialog.xaml.cs",
+              "RelativeDocumentMoniker": "InputDialog.xaml.cs",
+              "ToolTip": "C:\\Users\\clemens\\source\\repos\\Bildverwaltung\\InputDialog.xaml.cs",
+              "RelativeToolTip": "InputDialog.xaml.cs",
+              "ViewState": "AgIAAA8AAAAAAAAAAAAqwBoAAAAlAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-16T11:25:16.463Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "MainWindow.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\clemens\\source\\repos\\Bildverwaltung\\MainWindow.xaml.cs",
+              "RelativeDocumentMoniker": "MainWindow.xaml.cs",
+              "ToolTip": "C:\\Users\\clemens\\source\\repos\\Bildverwaltung\\MainWindow.xaml.cs",
+              "RelativeToolTip": "MainWindow.xaml.cs",
+              "ViewState": "AgIAAD8AAAAAAAAAAAAmwEcAAAAnAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-15T17:48:41.121Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "ImgPath.cs",
+              "DocumentMoniker": "C:\\Users\\clemens\\source\\repos\\Bildverwaltung\\ImgPath.cs",
+              "RelativeDocumentMoniker": "ImgPath.cs",
+              "ToolTip": "C:\\Users\\clemens\\source\\repos\\Bildverwaltung\\ImgPath.cs",
+              "RelativeToolTip": "ImgPath.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-16T10:02:54.769Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "Album.cs",
+              "DocumentMoniker": "C:\\Users\\clemens\\source\\repos\\Bildverwaltung\\Album.cs",
+              "RelativeDocumentMoniker": "Album.cs",
+              "ToolTip": "C:\\Users\\clemens\\source\\repos\\Bildverwaltung\\Album.cs",
+              "RelativeToolTip": "Album.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAiAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-16T10:04:33.126Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "MainWindow.xaml",
+              "DocumentMoniker": "C:\\Users\\clemens\\source\\repos\\Bildverwaltung\\MainWindow.xaml",
+              "RelativeDocumentMoniker": "MainWindow.xaml",
+              "ToolTip": "C:\\Users\\clemens\\source\\repos\\Bildverwaltung\\MainWindow.xaml",
+              "RelativeToolTip": "MainWindow.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-03-16T11:52:17.404Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "SelectorDialog.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\clemens\\source\\repos\\Bildverwaltung\\SelectorDialog.xaml.cs",
+              "RelativeDocumentMoniker": "SelectorDialog.xaml.cs",
+              "ToolTip": "C:\\Users\\clemens\\source\\repos\\Bildverwaltung\\SelectorDialog.xaml.cs",
+              "RelativeToolTip": "SelectorDialog.xaml.cs",
+              "ViewState": "AgIAABMAAAAAAAAAAAAQwCEAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-16T12:49:46.21Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

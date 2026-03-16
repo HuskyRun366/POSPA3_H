@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WPF Menüs mit C# – Tutorial</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --bg2: #181a24;
+  --bg3: #1e2030;
+  --fg: #e0e2f0;
+  --fg2: #9498b3;
+  --accent: #7c6ff7;
+  --accent2: #5b8def;
+  --accent3: #4ecdc4;
+  --border: #2a2d42;
+  --code-bg: #131520;
+  --success: #4ecdc4;
+  --warn: #f0c24b;
+  --tag: #ff7eb3;
+  --attr: #7c6ff7;
+  --str: #4ecdc4;
+  --kw: #5b8def;
+  --comment: #5a5e7a;
+  --type: #f0c24b;
+  --num: #ff9e64;
+}
+.light {
+  --bg: #f5f6fa;
+  --bg2: #ffffff;
+  --bg3: #edeef5;
+  --fg: #1e2030;
+  --fg2: #5a5e7a;
+  --accent: #6350e8;
+  --accent2: #3a6fd8;
+  --accent3: #1a9e96;
+  --border: #d0d2e0;
+  --code-bg: #f0f1f8;
+  --success: #1a9e96;
+  --warn: #c49500;
+  --tag: #d4467a;
+  --attr: #6350e8;
+  --str: #1a9e96;
+  --kw: #3a6fd8;
+  --comment: #8a8eaa;
+  --type: #c49500;
+  --num: #d06030;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Source Sans 3', sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.7;
+  transition: background .3s, color .3s;
+}
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 280px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  padding: 24px 0;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  overflow-y: auto;
+  z-index: 10;
+  transition: background .3s, border .3s;
+}
+.sidebar h2 {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--accent);
+  padding: 0 24px;
+  margin-bottom: 16px;
+}
+.sidebar .logo {
+  padding: 0 24px 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.sidebar .logo span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.nav-item {
+  display: block;
+  padding: 10px 24px 10px 28px;
+  color: var(--fg2);
+  text-decoration: none;
+  font-size: 14px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all .2s;
+}
+.nav-item:hover { color: var(--fg); background: var(--bg3); }
+.nav-item.active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--bg3);
+  font-weight: 600;
+}
+.nav-item .step-num {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--fg2);
+  font-size: 11px;
+  text-align: center;
+  line-height: 22px;
+  margin-right: 10px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.nav-item.active .step-num {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Main */
+.main {
+  margin-left: 280px;
+  flex: 1;
+  padding: 48px 60px 80px;
+  max-width: 900px;
+}
+
+/* Theme Toggle */
+.theme-toggle {
+  position: fixed;
+  top: 16px; right: 20px;
+  z-index: 100;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .3s;
+}
+.theme-toggle:hover { border-color: var(--accent); }
+
+/* Content sections */
+.section { display: none; animation: fadeIn .3s ease; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.subtitle { color: var(--fg2); font-size: 16px; margin-bottom: 32px; }
+h3 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 32px 0 12px;
+  color: var(--fg);
+}
+
+p { margin-bottom: 16px; color: var(--fg); }
+
+/* Code blocks */
+.code-block {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 16px 0 24px;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--fg2);
+}
+.code-header .lang-tag {
+  background: var(--accent);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.copy-btn {
+  background: none; border: 1px solid var(--border);
+  color: var(--fg2); border-radius: 4px;
+  padding: 3px 10px; cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  transition: all .2s;
+}
+.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+pre {
+  padding: 16px 20px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  tab-size: 4;
+}
+pre code { color: var(--fg); }
+
+/* Inline code */
+code.inline {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg3);
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+/* Info boxes */
+.info-box {
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin: 20px 0;
+  border-left: 4px solid;
+}
+.info-box.tip { background: rgba(78,205,196,.08); border-color: var(--success); }
+.info-box.tip .label { color: var(--success); }
+.info-box.warn { background: rgba(240,194,75,.08); border-color: var(--warn); }
+.info-box.warn .label { color: var(--warn); }
+.info-box.concept { background: rgba(124,111,247,.08); border-color: var(--accent); }
+.info-box.concept .label { color: var(--accent); }
+.info-box .label {
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+/* Visual demo */
+.demo-menu {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0;
+  margin: 20px 0;
+  overflow: hidden;
+}
+.demo-menubar {
+  display: flex;
+  gap: 0;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  padding: 0 4px;
+}
+.demo-menubar > .menu-top {
+  position: relative;
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--fg2);
+  transition: all .15s;
+  user-select: none;
+}
+.demo-menubar > .menu-top:hover,
+.demo-menubar > .menu-top.open {
+  background: var(--accent);
+  color: #fff;
+}
+.menu-top .mnemonic { text-decoration: underline; }
+.dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 0 0 8px 8px;
+  min-width: 260px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.3);
+  z-index: 50;
+  padding: 4px 0;
+}
+.menu-top.open .dropdown { display: block; }
+.dropdown .menu-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--fg);
+  cursor: pointer;
+  transition: background .15s;
+  gap: 10px;
+}
+.dropdown .menu-item:hover { background: var(--bg3); }
+.dropdown .menu-item .icon { width: 18px; text-align: center; font-size: 14px; }
+.dropdown .menu-item .shortcut {
+  margin-left: auto;
+  color: var(--fg2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  background: var(--bg3);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+.dropdown .sep {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 8px;
+}
+
+/* Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 24px;
+  font-size: 14px;
+}
+th {
+  background: var(--bg3);
+  text-align: left;
+  padding: 10px 14px;
+  font-weight: 600;
+  color: var(--accent);
+  border-bottom: 2px solid var(--border);
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--fg);
+}
+tr:hover td { background: var(--bg3); }
+
+/* Nav buttons */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--fg);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all .2s;
+  font-family: 'Source Sans 3', sans-serif;
+}
+.nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.nav-btn.primary:hover { opacity: .85; }
+.nav-btn:disabled { opacity: .3; cursor: default; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 24px 20px 60px; }
+}
+
+/* syntax highlight helpers */
+.hl-tag { color: var(--tag); }
+.hl-attr { color: var(--attr); }
+.hl-str { color: var(--str); }
+.hl-kw { color: var(--kw); }
+.hl-cm { color: var(--comment); font-style: italic; }
+.hl-type { color: var(--type); }
+.hl-num { color: var(--num); }
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()" title="Theme wechseln">🌙</button>
+
+<div class="layout">
+<nav class="sidebar">
+  <div class="logo"><span>&lt;WPF.Menü/&gt;</span></div>
+  <h2>Kapitel</h2>
+  <div id="nav-links"></div>
+</nav>
+
+<main class="main" id="content"></main>
+</div>
+
+<script>
+const sections = [
+  {
+    id: "intro",
+    title: "Überblick",
+    icon: "📋",
+    content: `
+<h1>WPF Menüs mit C#</h1>
+<p class="subtitle">Menüleiste mit Mnemonics, Shortcuts und Icons – Schritt für Schritt</p>
+
+<p>In diesem Tutorial lernst du, wie man in WPF eine professionelle Menüleiste baut. Die drei Kernkonzepte sind:</p>
+
+<table>
+<tr><th>Konzept</th><th>Was es tut</th><th>Beispiel</th></tr>
+<tr><td><strong>Mnemonics</strong></td><td>Unterstrichener Buchstabe → Alt+Buchstabe öffnet den Punkt</td><td><u>D</u>atei → Alt+D</td></tr>
+<tr><td><strong>Shortcuts</strong></td><td>Tastenkombination, die direkt den Befehl ausführt</td><td>Ctrl+N</td></tr>
+<tr><td><strong>Icons</strong></td><td>Kleines Bild links im Menüeintrag</td><td>📁 Neues Album</td></tr>
+</table>
+
+<h3>So sieht das Ergebnis aus</h3>
+<p>Hier ein interaktives Demo – klick auf die Menüpunkte:</p>
+
+<div class="demo-menu">
+  <div class="demo-menubar">
+    <div class="menu-top" onclick="toggleMenu(this)">
+      <span class="mnemonic">D</span>atei
+      <div class="dropdown">
+        <div class="menu-item"><span class="icon">📁</span> <span class="mnemonic">N</span>eues Album <span class="shortcut">Ctrl+N</span></div>
+        <div class="menu-item"><span class="icon">🖼️</span> Bilder <span class="mnemonic">h</span>inzufügen <span class="shortcut">Ctrl+H</span></div>
+        <div class="sep"></div>
+        <div class="menu-item"><span class="icon">📂</span> Bilder in Album <span class="mnemonic">v</span>erschieben <span class="shortcut">Ctrl+M</span></div>
+        <div class="menu-item"><span class="icon">🗑️</span> Bilder <span class="mnemonic">l</span>öschen <span class="shortcut">Del</span></div>
+      </div>
+    </div>
+    <div class="menu-top" onclick="toggleMenu(this)">
+      <span class="mnemonic">B</span>earbeiten
+      <div class="dropdown">
+        <div class="menu-item"><span class="icon">↩️</span> 90° <span class="mnemonic">i</span>m Uhrzeigersinn <span class="shortcut">Ctrl+R</span></div>
+        <div class="menu-item"><span class="icon">↪️</span> 90° <span class="mnemonic">g</span>egen Uhrzeigersinn <span class="shortcut">Ctrl+L</span></div>
+        <div class="sep"></div>
+        <div class="menu-item"><span class="icon">🔄</span> 180° <span class="mnemonic">r</span>otieren <span class="shortcut">Ctrl+Shift+R</span></div>
+      </div>
+    </div>
+  </div>
+  <div style="padding:40px;text-align:center;color:var(--fg2);font-size:14px;">
+    ↑ Klick auf Datei oder Bearbeiten
+  </div>
+</div>
+
+<div class="info-box concept">
+  <div class="label">🎯 Lernziele</div>
+  <p style="margin:0">Nach diesem Tutorial kannst du: eine Menüleiste in XAML definieren, Mnemonics vergeben, Keyboard-Shortcuts mit Commands binden, und Icons einbetten.</p>
+</div>
+`
+  },
+  {
+    id: "xaml-basics",
+    title: "XAML-Grundstruktur",
+    icon: "🏗️",
+    content: `
+<h1>Schritt 1: XAML-Grundstruktur</h1>
+<p class="subtitle">Die Menüleiste wird im XAML deklarativ aufgebaut</p>
+
+<p>In WPF besteht ein Menü aus zwei Elementen:</p>
+
+<table>
+<tr><th>Element</th><th>Rolle</th></tr>
+<tr><td><code class="inline">&lt;Menu&gt;</code></td><td>Container – die horizontale Menüleiste</td></tr>
+<tr><td><code class="inline">&lt;MenuItem&gt;</code></td><td>Einzelner Eintrag – kann verschachtelt werden</td></tr>
+</table>
+
+<h3>Minimales Beispiel</h3>
+
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">XAML</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+  <pre><code><span class="hl-tag">&lt;Window</span> <span class="hl-attr">x:Class</span>=<span class="hl-str">"AlbumViewer.MainWindow"</span>
+        <span class="hl-attr">xmlns</span>=<span class="hl-str">"http://schemas.microsoft.com/winfx/2006/xaml/presentation"</span>
+        <span class="hl-attr">xmlns:x</span>=<span class="hl-str">"http://schemas.microsoft.com/winfx/2006/xaml"</span>
+        <span class="hl-attr">Title</span>=<span class="hl-str">"Album Viewer"</span> <span class="hl-attr">Height</span>=<span class="hl-str">"500"</span> <span class="hl-attr">Width</span>=<span class="hl-str">"750"</span><span class="hl-tag">&gt;</span>
+
+    <span class="hl-tag">&lt;DockPanel&gt;</span>
+        <span class="hl-cm">&lt;!-- Menüleiste oben andocken --&gt;</span>
+        <span class="hl-tag">&lt;Menu</span> <span class="hl-attr">DockPanel.Dock</span>=<span class="hl-str">"Top"</span><span class="hl-tag">&gt;</span>
+
+            <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"Datei"</span><span class="hl-tag">&gt;</span>
+                <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"Neues Album"</span> <span class="hl-tag">/&gt;</span>
+                <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"Bilder hinzufügen"</span> <span class="hl-tag">/&gt;</span>
+            <span class="hl-tag">&lt;/MenuItem&gt;</span>
+
+        <span class="hl-tag">&lt;/Menu&gt;</span>
+
+        <span class="hl-cm">&lt;!-- Restlicher Inhalt füllt den Rest --&gt;</span>
+        <span class="hl-tag">&lt;Grid&gt;</span>
+            <span class="hl-cm">&lt;!-- Hier kommt dein Content --&gt;</span>
+        <span class="hl-tag">&lt;/Grid&gt;</span>
+    <span class="hl-tag">&lt;/DockPanel&gt;</span>
+<span class="hl-tag">&lt;/Window&gt;</span></code></pre>
+</div>
+
+<div class="info-box tip">
+  <div class="label">💡 Tipp</div>
+  <p style="margin:0"><code class="inline">DockPanel</code> mit <code class="inline">DockPanel.Dock="Top"</code> ist der Standardweg, ein Menü ganz oben zu platzieren. Das <code class="inline">Grid</code> danach füllt den restlichen Platz.</p>
+</div>
+
+<h3>Verschachtelung = Untermenüs</h3>
+<p>Ein <code class="inline">&lt;MenuItem&gt;</code> innerhalb eines anderen wird automatisch zum Untermenü. Du kannst beliebig tief verschachteln:</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">XAML</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+  <pre><code><span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"Datei"</span><span class="hl-tag">&gt;</span>           <span class="hl-cm">&lt;!-- Top-Level --&gt;</span>
+    <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"Neues Album"</span> <span class="hl-tag">/&gt;</span>    <span class="hl-cm">&lt;!-- Unterpunkt --&gt;</span>
+    <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"Bilder hinzufügen"</span> <span class="hl-tag">/&gt;</span>
+    <span class="hl-tag">&lt;Separator /&gt;</span>                    <span class="hl-cm">&lt;!-- Trennlinie --&gt;</span>
+    <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"Bilder löschen"</span> <span class="hl-tag">/&gt;</span>
+<span class="hl-tag">&lt;/MenuItem&gt;</span></code></pre>
+</div>
+
+<div class="info-box warn">
+  <div class="label">⚠️ Wichtig</div>
+  <p style="margin:0"><code class="inline">&lt;Separator /&gt;</code> erzeugt eine horizontale Trennlinie im Dropdown – perfekt, um logische Gruppen zu trennen (z.B. "Hinzufügen" vs. "Löschen").</p>
+</div>
+`
+  },
+  {
+    id: "mnemonics",
+    title: "Mnemonics (Alt+X)",
+    icon: "⌨️",
+    content: `
+<h1>Schritt 2: Mnemonics</h1>
+<p class="subtitle">Unterstrichene Buchstaben für Alt-Tastenzugriff</p>
+
+<p>Ein <strong>Mnemonic</strong> ist der unterstrichene Buchstabe im Menütext. Der User drückt <code class="inline">Alt</code> und sieht die Unterstreichungen, dann tippt er den Buchstaben.</p>
+
+<h3>So geht's: Unterstrich vor dem Buchstaben</h3>
+<p>In WPF setzt du einfach einen <strong>Unterstrich</strong> (<code class="inline">_</code>) vor den Buchstaben, der als Mnemonic dienen soll:</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">XAML</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+  <pre><code><span class="hl-cm">&lt;!-- _D = Alt+D öffnet "Datei" --&gt;</span>
+<span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"_Datei"</span><span class="hl-tag">&gt;</span>
+
+    <span class="hl-cm">&lt;!-- _N = Alt+D, dann N --&gt;</span>
+    <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"_Neues Album"</span> <span class="hl-tag">/&gt;</span>
+
+    <span class="hl-cm">&lt;!-- _h = Alt+D, dann H --&gt;</span>
+    <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"Bilder _hinzufügen"</span> <span class="hl-tag">/&gt;</span>
+
+    <span class="hl-tag">&lt;Separator /&gt;</span>
+
+    <span class="hl-cm">&lt;!-- _v = Alt+D, dann V --&gt;</span>
+    <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"Bilder in Album _verschieben"</span> <span class="hl-tag">/&gt;</span>
+
+    <span class="hl-cm">&lt;!-- _l = Alt+D, dann L --&gt;</span>
+    <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"Bilder _löschen"</span> <span class="hl-tag">/&gt;</span>
+
+<span class="hl-tag">&lt;/MenuItem&gt;</span>
+
+<span class="hl-cm">&lt;!-- _B = Alt+B öffnet "Bearbeiten" --&gt;</span>
+<span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"_Bearbeiten"</span><span class="hl-tag">&gt;</span>
+    <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"90° _im Uhrzeigersinn rotieren"</span> <span class="hl-tag">/&gt;</span>
+    <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"90° _gegen Uhrzeigersinn rotieren"</span> <span class="hl-tag">/&gt;</span>
+    <span class="hl-tag">&lt;Separator /&gt;</span>
+    <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"180° _rotieren"</span> <span class="hl-tag">/&gt;</span>
+<span class="hl-tag">&lt;/MenuItem&gt;</span></code></pre>
+</div>
+
+<div class="info-box concept">
+  <div class="label">🔑 Regel</div>
+  <p style="margin:0">Jeder Mnemonic-Buchstabe muss <strong>innerhalb seiner Ebene eindeutig</strong> sein. Du kannst nicht zweimal <code class="inline">_B</code> auf der Top-Level-Ebene haben. Groß-/Kleinschreibung ist egal.</p>
+</div>
+
+<h3>Ablauf beim User</h3>
+<table>
+<tr><th>Tastendruck</th><th>Effekt</th></tr>
+<tr><td><code class="inline">Alt</code></td><td>Menüleiste wird aktiviert, Unterstreichungen werden sichtbar</td></tr>
+<tr><td><code class="inline">Alt+D</code></td><td>Öffnet "Datei"-Dropdown</td></tr>
+<tr><td><code class="inline">N</code></td><td>Führt "Neues Album" aus (weil Dropdown schon offen)</td></tr>
+<tr><td><code class="inline">Esc</code></td><td>Menü wieder schließen</td></tr>
+</table>
+
+<div class="info-box tip">
+  <div class="label">💡 Tipp</div>
+  <p style="margin:0">Mnemonic ≠ Shortcut! Ein Mnemonic funktioniert nur wenn das Menü aktiv/offen ist. Ein Shortcut (Ctrl+N) funktioniert <em>jederzeit</em>.</p>
+</div>
+`
+  },
+  {
+    id: "shortcuts",
+    title: "Keyboard Shortcuts",
+    icon: "⚡",
+    content: `
+<h1>Schritt 3: Keyboard Shortcuts</h1>
+<p class="subtitle">Tastenkombinationen, die jederzeit funktionieren</p>
+
+<p>Shortcuts wie <code class="inline">Ctrl+N</code> sollen den Befehl auslösen, <em>ohne</em> dass das Menü geöffnet ist. Dafür brauchen wir WPF <strong>Commands</strong>.</p>
+
+<h3>Variante A: RoutedUICommand (einfach)</h3>
+<p>Für einfache Fälle definierst du die Commands und Bindings direkt:</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">C#</span> <span style="color:var(--fg2)">MainWindow.xaml.cs</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+  <pre><code><span class="hl-kw">public partial class</span> <span class="hl-type">MainWindow</span> : <span class="hl-type">Window</span>
+{
+    <span class="hl-cm">// Commands als statische Felder definieren</span>
+    <span class="hl-kw">public static</span> <span class="hl-type">RoutedUICommand</span> NewAlbumCmd = <span class="hl-kw">new</span>(
+        <span class="hl-str">"Neues Album"</span>,         <span class="hl-cm">// Anzeige-Text</span>
+        <span class="hl-str">"NewAlbum"</span>,             <span class="hl-cm">// Name</span>
+        <span class="hl-kw">typeof</span>(<span class="hl-type">MainWindow</span>),    <span class="hl-cm">// Owner</span>
+        <span class="hl-kw">new</span> <span class="hl-type">InputGestureCollection</span>
+        {
+            <span class="hl-kw">new</span> <span class="hl-type">KeyGesture</span>(<span class="hl-type">Key</span>.N, <span class="hl-type">ModifierKeys</span>.Control)
+        }
+    );
+
+    <span class="hl-kw">public</span> <span class="hl-type">MainWindow</span>()
+    {
+        InitializeComponent();
+    }
+
+    <span class="hl-kw">private void</span> NewAlbum_Executed(<span class="hl-kw">object</span> sender, <span class="hl-type">ExecutedRoutedEventArgs</span> e)
+    {
+        <span class="hl-type">MessageBox</span>.Show(<span class="hl-str">"Neues Album erstellt!"</span>);
+    }
+
+    <span class="hl-kw">private void</span> NewAlbum_CanExecute(<span class="hl-kw">object</span> sender, <span class="hl-type">CanExecuteRoutedEventArgs</span> e)
+    {
+        e.CanExecute = <span class="hl-kw">true</span>;  <span class="hl-cm">// Immer aktiviert</span>
+    }
+}</code></pre>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">XAML</span> <span style="color:var(--fg2)">MainWindow.xaml</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+  <pre><code><span class="hl-tag">&lt;Window.CommandBindings&gt;</span>
+    <span class="hl-tag">&lt;CommandBinding</span>
+        <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.NewAlbumCmd}"</span>
+        <span class="hl-attr">Executed</span>=<span class="hl-str">"NewAlbum_Executed"</span>
+        <span class="hl-attr">CanExecute</span>=<span class="hl-str">"NewAlbum_CanExecute"</span> <span class="hl-tag">/&gt;</span>
+<span class="hl-tag">&lt;/Window.CommandBindings&gt;</span>
+
+<span class="hl-cm">&lt;!-- Im MenuItem: --&gt;</span>
+<span class="hl-tag">&lt;MenuItem</span>
+    <span class="hl-attr">Header</span>=<span class="hl-str">"_Neues Album"</span>
+    <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.NewAlbumCmd}"</span> <span class="hl-tag">/&gt;</span></code></pre>
+</div>
+
+<div class="info-box concept">
+  <div class="label">🔑 So hängt alles zusammen</div>
+  <p style="margin:0"><code class="inline">KeyGesture</code> im Command → definiert Ctrl+N.<br>
+  <code class="inline">CommandBinding</code> im Window → verbindet Command mit Handler.<br>
+  <code class="inline">Command=</code> im MenuItem → zeigt Shortcut automatisch rechts im Menü an und führt den Befehl aus.</p>
+</div>
+
+<h3>Variante B: InputGestureText (nur Anzeige)</h3>
+<p>Wenn du den Shortcut nur <em>anzeigen</em> willst und die Logik im Click-Event machst:</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">XAML</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+  <pre><code><span class="hl-tag">&lt;MenuItem</span>
+    <span class="hl-attr">Header</span>=<span class="hl-str">"_Neues Album"</span>
+    <span class="hl-attr">InputGestureText</span>=<span class="hl-str">"Ctrl+N"</span>
+    <span class="hl-attr">Click</span>=<span class="hl-str">"NewAlbum_Click"</span> <span class="hl-tag">/&gt;</span></code></pre>
+</div>
+
+<div class="info-box warn">
+  <div class="label">⚠️ Achtung</div>
+  <p style="margin:0"><code class="inline">InputGestureText</code> ist nur ein <strong>Label</strong> – es zeigt den Text "Ctrl+N" an, macht aber <em>nichts</em> beim Drücken! Du müsstest separat ein <code class="inline">KeyBinding</code> anlegen. Deshalb ist Variante A (Command) der saubere Weg.</p>
+</div>
+
+<h3>Shortcut-Übersicht für die Aufgabe</h3>
+<table>
+<tr><th>Menüpunkt</th><th>Shortcut</th><th>KeyGesture</th></tr>
+<tr><td>Neues Album</td><td>Ctrl+N</td><td><code class="inline">Key.N, ModifierKeys.Control</code></td></tr>
+<tr><td>Bilder hinzufügen</td><td>Ctrl+H</td><td><code class="inline">Key.H, ModifierKeys.Control</code></td></tr>
+<tr><td>Bilder verschieben</td><td>Ctrl+M</td><td><code class="inline">Key.M, ModifierKeys.Control</code></td></tr>
+<tr><td>Bilder löschen</td><td>Delete</td><td><code class="inline">Key.Delete</code></td></tr>
+<tr><td>90° im UZS</td><td>Ctrl+R</td><td><code class="inline">Key.R, ModifierKeys.Control</code></td></tr>
+<tr><td>90° gegen UZS</td><td>Ctrl+L</td><td><code class="inline">Key.L, ModifierKeys.Control</code></td></tr>
+<tr><td>180° rotieren</td><td>Ctrl+Shift+R</td><td><code class="inline">Key.R, ModifierKeys.Control | ModifierKeys.Shift</code></td></tr>
+</table>
+`
+  },
+  {
+    id: "icons",
+    title: "Icons einbinden",
+    icon: "🎨",
+    content: `
+<h1>Schritt 4: Icons</h1>
+<p class="subtitle">Bilder in den Menüeinträgen anzeigen</p>
+
+<p>Jedes <code class="inline">MenuItem</code> hat eine <code class="inline">Icon</code>-Property, in die du ein <code class="inline">Image</code>-Element setzen kannst.</p>
+
+<h3>1. Icons zum Projekt hinzufügen</h3>
+<p>Erstelle im Projekt einen Ordner <code class="inline">Icons/</code> und füge Bilder hinzu (16×16 px PNG empfohlen). In den Eigenschaften der Datei setze <strong>Build Action = Resource</strong>.</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">Projekt-Struktur</span></div>
+  <pre><code>AlbumViewer/
+├── Icons/
+│   ├── new_album.png
+│   ├── add_images.png
+│   ├── move.png
+│   ├── delete.png
+│   ├── rotate_cw.png
+│   ├── rotate_ccw.png
+│   └── rotate_180.png
+├── MainWindow.xaml
+└── MainWindow.xaml.cs</code></pre>
+</div>
+
+<h3>2. Icon im XAML setzen</h3>
+
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">XAML</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+  <pre><code><span class="hl-tag">&lt;MenuItem</span>
+    <span class="hl-attr">Header</span>=<span class="hl-str">"_Neues Album"</span>
+    <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.NewAlbumCmd}"</span><span class="hl-tag">&gt;</span>
+    <span class="hl-tag">&lt;MenuItem.Icon&gt;</span>
+        <span class="hl-tag">&lt;Image</span> <span class="hl-attr">Source</span>=<span class="hl-str">"Icons/new_album.png"</span>
+               <span class="hl-attr">Width</span>=<span class="hl-str">"16"</span> <span class="hl-attr">Height</span>=<span class="hl-str">"16"</span> <span class="hl-tag">/&gt;</span>
+    <span class="hl-tag">&lt;/MenuItem.Icon&gt;</span>
+<span class="hl-tag">&lt;/MenuItem&gt;</span></code></pre>
+</div>
+
+<div class="info-box tip">
+  <div class="label">💡 Pack-URI Syntax</div>
+  <p style="margin:0">Alternativ mit vollständigem Pack-URI (nötig wenn aus anderem Assembly):<br>
+  <code class="inline">Source="pack://application:,,,/Icons/new_album.png"</code></p>
+</div>
+
+<h3>Alternative: Emoji / Unicode als Icon</h3>
+<p>Wenn du keine Bilddateien willst, kannst du auch Text-Elemente als Icon verwenden:</p>
+
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">XAML</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+  <pre><code><span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"_Neues Album"</span><span class="hl-tag">&gt;</span>
+    <span class="hl-tag">&lt;MenuItem.Icon&gt;</span>
+        <span class="hl-tag">&lt;TextBlock</span> <span class="hl-attr">Text</span>=<span class="hl-str">"📁"</span> <span class="hl-attr">FontSize</span>=<span class="hl-str">"14"</span> <span class="hl-tag">/&gt;</span>
+    <span class="hl-tag">&lt;/MenuItem.Icon&gt;</span>
+<span class="hl-tag">&lt;/MenuItem&gt;</span></code></pre>
+</div>
+
+<div class="info-box warn">
+  <div class="label">⚠️ Build Action beachten</div>
+  <p style="margin:0">Wenn das Icon nicht angezeigt wird: Rechtsklick auf die Datei im Solution Explorer → Properties → <strong>Build Action = Resource</strong> (nicht "None" oder "Content").</p>
+</div>
+`
+  },
+  {
+    id: "complete",
+    title: "Komplettes Beispiel",
+    icon: "🚀",
+    content: `
+<h1>Schritt 5: Alles zusammen</h1>
+<p class="subtitle">Die komplette Lösung für die Aufgabe</p>
+
+<h3>MainWindow.xaml</h3>
+
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">XAML</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+  <pre><code><span class="hl-tag">&lt;Window</span> <span class="hl-attr">x:Class</span>=<span class="hl-str">"AlbumViewer.MainWindow"</span>
+        <span class="hl-attr">xmlns</span>=<span class="hl-str">"http://schemas.microsoft.com/winfx/2006/xaml/presentation"</span>
+        <span class="hl-attr">xmlns:x</span>=<span class="hl-str">"http://schemas.microsoft.com/winfx/2006/xaml"</span>
+        <span class="hl-attr">xmlns:local</span>=<span class="hl-str">"clr-namespace:AlbumViewer"</span>
+        <span class="hl-attr">Title</span>=<span class="hl-str">"Album Viewer"</span> <span class="hl-attr">Height</span>=<span class="hl-str">"500"</span> <span class="hl-attr">Width</span>=<span class="hl-str">"750"</span><span class="hl-tag">&gt;</span>
+
+    <span class="hl-cm">&lt;!-- Command Bindings --&gt;</span>
+    <span class="hl-tag">&lt;Window.CommandBindings&gt;</span>
+        <span class="hl-tag">&lt;CommandBinding</span> <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.NewAlbumCmd}"</span>
+                        <span class="hl-attr">Executed</span>=<span class="hl-str">"NewAlbum_Executed"</span> <span class="hl-tag">/&gt;</span>
+        <span class="hl-tag">&lt;CommandBinding</span> <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.AddImagesCmd}"</span>
+                        <span class="hl-attr">Executed</span>=<span class="hl-str">"AddImages_Executed"</span> <span class="hl-tag">/&gt;</span>
+        <span class="hl-tag">&lt;CommandBinding</span> <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.MoveImagesCmd}"</span>
+                        <span class="hl-attr">Executed</span>=<span class="hl-str">"MoveImages_Executed"</span> <span class="hl-tag">/&gt;</span>
+        <span class="hl-tag">&lt;CommandBinding</span> <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.DeleteImagesCmd}"</span>
+                        <span class="hl-attr">Executed</span>=<span class="hl-str">"DeleteImages_Executed"</span> <span class="hl-tag">/&gt;</span>
+        <span class="hl-tag">&lt;CommandBinding</span> <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.RotateCWCmd}"</span>
+                        <span class="hl-attr">Executed</span>=<span class="hl-str">"RotateCW_Executed"</span> <span class="hl-tag">/&gt;</span>
+        <span class="hl-tag">&lt;CommandBinding</span> <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.RotateCCWCmd}"</span>
+                        <span class="hl-attr">Executed</span>=<span class="hl-str">"RotateCCW_Executed"</span> <span class="hl-tag">/&gt;</span>
+        <span class="hl-tag">&lt;CommandBinding</span> <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.Rotate180Cmd}"</span>
+                        <span class="hl-attr">Executed</span>=<span class="hl-str">"Rotate180_Executed"</span> <span class="hl-tag">/&gt;</span>
+    <span class="hl-tag">&lt;/Window.CommandBindings&gt;</span>
+
+    <span class="hl-tag">&lt;DockPanel&gt;</span>
+        <span class="hl-tag">&lt;Menu</span> <span class="hl-attr">DockPanel.Dock</span>=<span class="hl-str">"Top"</span><span class="hl-tag">&gt;</span>
+
+            <span class="hl-cm">&lt;!-- ═══ DATEI ═══ --&gt;</span>
+            <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"_Datei"</span><span class="hl-tag">&gt;</span>
+                <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"_Neues Album"</span>
+                          <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.NewAlbumCmd}"</span><span class="hl-tag">&gt;</span>
+                    <span class="hl-tag">&lt;MenuItem.Icon&gt;</span>
+                        <span class="hl-tag">&lt;Image</span> <span class="hl-attr">Source</span>=<span class="hl-str">"Icons/new_album.png"</span> <span class="hl-attr">Width</span>=<span class="hl-str">"16"</span> <span class="hl-tag">/&gt;</span>
+                    <span class="hl-tag">&lt;/MenuItem.Icon&gt;</span>
+                <span class="hl-tag">&lt;/MenuItem&gt;</span>
+
+                <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"Bilder _hinzufügen"</span>
+                          <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.AddImagesCmd}"</span><span class="hl-tag">&gt;</span>
+                    <span class="hl-tag">&lt;MenuItem.Icon&gt;</span>
+                        <span class="hl-tag">&lt;Image</span> <span class="hl-attr">Source</span>=<span class="hl-str">"Icons/add_images.png"</span> <span class="hl-attr">Width</span>=<span class="hl-str">"16"</span> <span class="hl-tag">/&gt;</span>
+                    <span class="hl-tag">&lt;/MenuItem.Icon&gt;</span>
+                <span class="hl-tag">&lt;/MenuItem&gt;</span>
+
+                <span class="hl-tag">&lt;Separator /&gt;</span>
+
+                <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"Bilder in Album _verschieben"</span>
+                          <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.MoveImagesCmd}"</span><span class="hl-tag">&gt;</span>
+                    <span class="hl-tag">&lt;MenuItem.Icon&gt;</span>
+                        <span class="hl-tag">&lt;Image</span> <span class="hl-attr">Source</span>=<span class="hl-str">"Icons/move.png"</span> <span class="hl-attr">Width</span>=<span class="hl-str">"16"</span> <span class="hl-tag">/&gt;</span>
+                    <span class="hl-tag">&lt;/MenuItem.Icon&gt;</span>
+                <span class="hl-tag">&lt;/MenuItem&gt;</span>
+
+                <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"Bilder _löschen"</span>
+                          <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.DeleteImagesCmd}"</span><span class="hl-tag">&gt;</span>
+                    <span class="hl-tag">&lt;MenuItem.Icon&gt;</span>
+                        <span class="hl-tag">&lt;Image</span> <span class="hl-attr">Source</span>=<span class="hl-str">"Icons/delete.png"</span> <span class="hl-attr">Width</span>=<span class="hl-str">"16"</span> <span class="hl-tag">/&gt;</span>
+                    <span class="hl-tag">&lt;/MenuItem.Icon&gt;</span>
+                <span class="hl-tag">&lt;/MenuItem&gt;</span>
+            <span class="hl-tag">&lt;/MenuItem&gt;</span>
+
+            <span class="hl-cm">&lt;!-- ═══ BEARBEITEN ═══ --&gt;</span>
+            <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"_Bearbeiten"</span><span class="hl-tag">&gt;</span>
+                <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"90° _im Uhrzeigersinn rotieren"</span>
+                          <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.RotateCWCmd}"</span><span class="hl-tag">&gt;</span>
+                    <span class="hl-tag">&lt;MenuItem.Icon&gt;</span>
+                        <span class="hl-tag">&lt;Image</span> <span class="hl-attr">Source</span>=<span class="hl-str">"Icons/rotate_cw.png"</span> <span class="hl-attr">Width</span>=<span class="hl-str">"16"</span> <span class="hl-tag">/&gt;</span>
+                    <span class="hl-tag">&lt;/MenuItem.Icon&gt;</span>
+                <span class="hl-tag">&lt;/MenuItem&gt;</span>
+
+                <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"90° _gegen Uhrzeigersinn rotieren"</span>
+                          <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.RotateCCWCmd}"</span><span class="hl-tag">&gt;</span>
+                    <span class="hl-tag">&lt;MenuItem.Icon&gt;</span>
+                        <span class="hl-tag">&lt;Image</span> <span class="hl-attr">Source</span>=<span class="hl-str">"Icons/rotate_ccw.png"</span> <span class="hl-attr">Width</span>=<span class="hl-str">"16"</span> <span class="hl-tag">/&gt;</span>
+                    <span class="hl-tag">&lt;/MenuItem.Icon&gt;</span>
+                <span class="hl-tag">&lt;/MenuItem&gt;</span>
+
+                <span class="hl-tag">&lt;Separator /&gt;</span>
+
+                <span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"180° _rotieren"</span>
+                          <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.Rotate180Cmd}"</span><span class="hl-tag">&gt;</span>
+                    <span class="hl-tag">&lt;MenuItem.Icon&gt;</span>
+                        <span class="hl-tag">&lt;Image</span> <span class="hl-attr">Source</span>=<span class="hl-str">"Icons/rotate_180.png"</span> <span class="hl-attr">Width</span>=<span class="hl-str">"16"</span> <span class="hl-tag">/&gt;</span>
+                    <span class="hl-tag">&lt;/MenuItem.Icon&gt;</span>
+                <span class="hl-tag">&lt;/MenuItem&gt;</span>
+            <span class="hl-tag">&lt;/MenuItem&gt;</span>
+
+        <span class="hl-tag">&lt;/Menu&gt;</span>
+
+        <span class="hl-tag">&lt;Grid</span> <span class="hl-attr">Background</span>=<span class="hl-str">"LightGray"</span><span class="hl-tag">&gt;</span>
+            <span class="hl-tag">&lt;TextBlock</span> <span class="hl-attr">Text</span>=<span class="hl-str">"Album-Inhalt hier..."</span>
+                       <span class="hl-attr">HorizontalAlignment</span>=<span class="hl-str">"Center"</span>
+                       <span class="hl-attr">VerticalAlignment</span>=<span class="hl-str">"Center"</span>
+                       <span class="hl-attr">FontSize</span>=<span class="hl-str">"20"</span> <span class="hl-tag">/&gt;</span>
+        <span class="hl-tag">&lt;/Grid&gt;</span>
+    <span class="hl-tag">&lt;/DockPanel&gt;</span>
+<span class="hl-tag">&lt;/Window&gt;</span></code></pre>
+</div>
+
+<h3>MainWindow.xaml.cs</h3>
+
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">C#</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+  <pre><code><span class="hl-kw">using</span> System.Windows;
+<span class="hl-kw">using</span> System.Windows.Input;
+
+<span class="hl-kw">namespace</span> <span class="hl-type">AlbumViewer</span>;
+
+<span class="hl-kw">public partial class</span> <span class="hl-type">MainWindow</span> : <span class="hl-type">Window</span>
+{
+    <span class="hl-cm">// ═══ Commands mit KeyGesture (= Shortcuts) ═══</span>
+
+    <span class="hl-kw">public static</span> <span class="hl-type">RoutedUICommand</span> NewAlbumCmd = <span class="hl-kw">new</span>(
+        <span class="hl-str">"Neues Album"</span>, <span class="hl-str">"NewAlbum"</span>, <span class="hl-kw">typeof</span>(<span class="hl-type">MainWindow</span>),
+        <span class="hl-kw">new</span> <span class="hl-type">InputGestureCollection</span> { <span class="hl-kw">new</span> <span class="hl-type">KeyGesture</span>(<span class="hl-type">Key</span>.N, <span class="hl-type">ModifierKeys</span>.Control) });
+
+    <span class="hl-kw">public static</span> <span class="hl-type">RoutedUICommand</span> AddImagesCmd = <span class="hl-kw">new</span>(
+        <span class="hl-str">"Bilder hinzufügen"</span>, <span class="hl-str">"AddImages"</span>, <span class="hl-kw">typeof</span>(<span class="hl-type">MainWindow</span>),
+        <span class="hl-kw">new</span> <span class="hl-type">InputGestureCollection</span> { <span class="hl-kw">new</span> <span class="hl-type">KeyGesture</span>(<span class="hl-type">Key</span>.H, <span class="hl-type">ModifierKeys</span>.Control) });
+
+    <span class="hl-kw">public static</span> <span class="hl-type">RoutedUICommand</span> MoveImagesCmd = <span class="hl-kw">new</span>(
+        <span class="hl-str">"Bilder verschieben"</span>, <span class="hl-str">"MoveImages"</span>, <span class="hl-kw">typeof</span>(<span class="hl-type">MainWindow</span>),
+        <span class="hl-kw">new</span> <span class="hl-type">InputGestureCollection</span> { <span class="hl-kw">new</span> <span class="hl-type">KeyGesture</span>(<span class="hl-type">Key</span>.M, <span class="hl-type">ModifierKeys</span>.Control) });
+
+    <span class="hl-kw">public static</span> <span class="hl-type">RoutedUICommand</span> DeleteImagesCmd = <span class="hl-kw">new</span>(
+        <span class="hl-str">"Bilder löschen"</span>, <span class="hl-str">"DeleteImages"</span>, <span class="hl-kw">typeof</span>(<span class="hl-type">MainWindow</span>),
+        <span class="hl-kw">new</span> <span class="hl-type">InputGestureCollection</span> { <span class="hl-kw">new</span> <span class="hl-type">KeyGesture</span>(<span class="hl-type">Key</span>.Delete) });
+
+    <span class="hl-kw">public static</span> <span class="hl-type">RoutedUICommand</span> RotateCWCmd = <span class="hl-kw">new</span>(
+        <span class="hl-str">"90° im UZS"</span>, <span class="hl-str">"RotateCW"</span>, <span class="hl-kw">typeof</span>(<span class="hl-type">MainWindow</span>),
+        <span class="hl-kw">new</span> <span class="hl-type">InputGestureCollection</span> { <span class="hl-kw">new</span> <span class="hl-type">KeyGesture</span>(<span class="hl-type">Key</span>.R, <span class="hl-type">ModifierKeys</span>.Control) });
+
+    <span class="hl-kw">public static</span> <span class="hl-type">RoutedUICommand</span> RotateCCWCmd = <span class="hl-kw">new</span>(
+        <span class="hl-str">"90° gegen UZS"</span>, <span class="hl-str">"RotateCCW"</span>, <span class="hl-kw">typeof</span>(<span class="hl-type">MainWindow</span>),
+        <span class="hl-kw">new</span> <span class="hl-type">InputGestureCollection</span> { <span class="hl-kw">new</span> <span class="hl-type">KeyGesture</span>(<span class="hl-type">Key</span>.L, <span class="hl-type">ModifierKeys</span>.Control) });
+
+    <span class="hl-kw">public static</span> <span class="hl-type">RoutedUICommand</span> Rotate180Cmd = <span class="hl-kw">new</span>(
+        <span class="hl-str">"180° rotieren"</span>, <span class="hl-str">"Rotate180"</span>, <span class="hl-kw">typeof</span>(<span class="hl-type">MainWindow</span>),
+        <span class="hl-kw">new</span> <span class="hl-type">InputGestureCollection</span>
+        { <span class="hl-kw">new</span> <span class="hl-type">KeyGesture</span>(<span class="hl-type">Key</span>.R, <span class="hl-type">ModifierKeys</span>.Control | <span class="hl-type">ModifierKeys</span>.Shift) });
+
+
+    <span class="hl-kw">public</span> <span class="hl-type">MainWindow</span>()
+    {
+        InitializeComponent();
+    }
+
+    <span class="hl-cm">// ═══ Event Handler ═══</span>
+
+    <span class="hl-kw">private void</span> NewAlbum_Executed(<span class="hl-kw">object</span> s, <span class="hl-type">ExecutedRoutedEventArgs</span> e)
+        => <span class="hl-type">MessageBox</span>.Show(<span class="hl-str">"Neues Album"</span>);
+
+    <span class="hl-kw">private void</span> AddImages_Executed(<span class="hl-kw">object</span> s, <span class="hl-type">ExecutedRoutedEventArgs</span> e)
+        => <span class="hl-type">MessageBox</span>.Show(<span class="hl-str">"Bilder hinzufügen"</span>);
+
+    <span class="hl-kw">private void</span> MoveImages_Executed(<span class="hl-kw">object</span> s, <span class="hl-type">ExecutedRoutedEventArgs</span> e)
+        => <span class="hl-type">MessageBox</span>.Show(<span class="hl-str">"Bilder verschieben"</span>);
+
+    <span class="hl-kw">private void</span> DeleteImages_Executed(<span class="hl-kw">object</span> s, <span class="hl-type">ExecutedRoutedEventArgs</span> e)
+        => <span class="hl-type">MessageBox</span>.Show(<span class="hl-str">"Bilder löschen"</span>);
+
+    <span class="hl-kw">private void</span> RotateCW_Executed(<span class="hl-kw">object</span> s, <span class="hl-type">ExecutedRoutedEventArgs</span> e)
+        => <span class="hl-type">MessageBox</span>.Show(<span class="hl-str">"90° im Uhrzeigersinn"</span>);
+
+    <span class="hl-kw">private void</span> RotateCCW_Executed(<span class="hl-kw">object</span> s, <span class="hl-type">ExecutedRoutedEventArgs</span> e)
+        => <span class="hl-type">MessageBox</span>.Show(<span class="hl-str">"90° gegen Uhrzeigersinn"</span>);
+
+    <span class="hl-kw">private void</span> Rotate180_Executed(<span class="hl-kw">object</span> s, <span class="hl-type">ExecutedRoutedEventArgs</span> e)
+        => <span class="hl-type">MessageBox</span>.Show(<span class="hl-str">"180° rotieren"</span>);
+}</code></pre>
+</div>
+
+<div class="info-box tip">
+  <div class="label">💡 Nächster Schritt</div>
+  <p style="margin:0">Die <code class="inline">MessageBox.Show()</code> Aufrufe sind nur Platzhalter. Ersetze sie durch deine echte Logik (z.B. <code class="inline">OpenFileDialog</code> für Bilder hinzufügen, <code class="inline">RotateTransform</code> fürs Rotieren).</p>
+</div>
+`
+  },
+  {
+    id: "cheatsheet",
+    title: "Cheatsheet",
+    icon: "📝",
+    content: `
+<h1>Cheatsheet</h1>
+<p class="subtitle">Alles auf einen Blick</p>
+
+<h3>Mnemonic</h3>
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">XAML</span></div>
+  <pre><code><span class="hl-cm">&lt;!-- Unterstrich vor dem Buchstaben → Alt+D --&gt;</span>
+<span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"_Datei"</span> <span class="hl-tag">/&gt;</span></code></pre>
+</div>
+
+<h3>Shortcut via Command</h3>
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">C#</span></div>
+  <pre><code><span class="hl-cm">// Command mit KeyGesture</span>
+<span class="hl-kw">public static</span> <span class="hl-type">RoutedUICommand</span> MeinCmd = <span class="hl-kw">new</span>(
+    <span class="hl-str">"Text"</span>, <span class="hl-str">"Name"</span>, <span class="hl-kw">typeof</span>(<span class="hl-type">MainWindow</span>),
+    <span class="hl-kw">new</span> <span class="hl-type">InputGestureCollection</span>
+    { <span class="hl-kw">new</span> <span class="hl-type">KeyGesture</span>(<span class="hl-type">Key</span>.X, <span class="hl-type">ModifierKeys</span>.Control) });</code></pre>
+</div>
+
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">XAML</span></div>
+  <pre><code><span class="hl-cm">&lt;!-- CommandBinding im Window --&gt;</span>
+<span class="hl-tag">&lt;CommandBinding</span> <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.MeinCmd}"</span>
+                <span class="hl-attr">Executed</span>=<span class="hl-str">"Mein_Executed"</span> <span class="hl-tag">/&gt;</span>
+
+<span class="hl-cm">&lt;!-- MenuItem an Command binden --&gt;</span>
+<span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"_Mein Punkt"</span>
+          <span class="hl-attr">Command</span>=<span class="hl-str">"{x:Static local:MainWindow.MeinCmd}"</span> <span class="hl-tag">/&gt;</span></code></pre>
+</div>
+
+<h3>Icon</h3>
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">XAML</span></div>
+  <pre><code><span class="hl-tag">&lt;MenuItem</span> <span class="hl-attr">Header</span>=<span class="hl-str">"_Speichern"</span><span class="hl-tag">&gt;</span>
+    <span class="hl-tag">&lt;MenuItem.Icon&gt;</span>
+        <span class="hl-tag">&lt;Image</span> <span class="hl-attr">Source</span>=<span class="hl-str">"Icons/save.png"</span> <span class="hl-attr">Width</span>=<span class="hl-str">"16"</span> <span class="hl-tag">/&gt;</span>
+    <span class="hl-tag">&lt;/MenuItem.Icon&gt;</span>
+<span class="hl-tag">&lt;/MenuItem&gt;</span></code></pre>
+</div>
+
+<h3>Separator</h3>
+<div class="code-block">
+  <div class="code-header"><span class="lang-tag">XAML</span></div>
+  <pre><code><span class="hl-tag">&lt;Separator /&gt;</span>  <span class="hl-cm">&lt;!-- Trennlinie im Dropdown --&gt;</span></code></pre>
+</div>
+
+<h3>Modifier-Kombinationen</h3>
+<table>
+<tr><th>Tastenkombination</th><th>C# Code</th></tr>
+<tr><td>Ctrl+X</td><td><code class="inline">Key.X, ModifierKeys.Control</code></td></tr>
+<tr><td>Ctrl+Shift+X</td><td><code class="inline">Key.X, ModifierKeys.Control | ModifierKeys.Shift</code></td></tr>
+<tr><td>Alt+X</td><td><code class="inline">Key.X, ModifierKeys.Alt</code></td></tr>
+<tr><td>F5 (ohne Modifier)</td><td><code class="inline">Key.F5</code></td></tr>
+<tr><td>Delete</td><td><code class="inline">Key.Delete</code></td></tr>
+</table>
+
+<div class="info-box concept">
+  <div class="label">🎓 Zusammenfassung</div>
+  <p style="margin:0">
+    <strong>Mnemonic</strong> = Unterstrich im Header (<code class="inline">_D</code>atei) → funktioniert mit Alt<br>
+    <strong>Shortcut</strong> = <code class="inline">RoutedUICommand</code> + <code class="inline">KeyGesture</code> + <code class="inline">CommandBinding</code> → funktioniert immer<br>
+    <strong>Icon</strong> = <code class="inline">&lt;MenuItem.Icon&gt;&lt;Image .../&gt;&lt;/MenuItem.Icon&gt;</code><br>
+    <strong>Separator</strong> = <code class="inline">&lt;Separator /&gt;</code> für Trennlinien
+  </p>
+</div>
+`
+  }
+];
+
+// Render nav + sections
+const navEl = document.getElementById('nav-links');
+const mainEl = document.getElementById('content');
+sections.forEach((s, i) => {
+  navEl.innerHTML += `<a class="nav-item${i===0?' active':''}" data-idx="${i}" onclick="goTo(${i})">
+    <span class="step-num">${i+1}</span>${s.title}</a>`;
+  mainEl.innerHTML += `<div class="section${i===0?' active':''}" id="sec-${s.id}">${s.content}
+    <div class="nav-buttons">
+      <button class="nav-btn" onclick="goTo(${i-1})" ${i===0?'disabled':''}>← Zurück</button>
+      <button class="nav-btn primary" onclick="goTo(${i+1})" ${i===sections.length-1?'disabled':''}>${i===sections.length-1?'Fertig ✓':'Weiter →'}</button>
+    </div>
+  </div>`;
+});
+
+function goTo(idx) {
+  if (idx < 0 || idx >= sections.length) return;
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + sections[idx].id).classList.add('active');
+  document.querySelectorAll('.nav-item')[idx].classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleTheme() {
+  document.body.classList.toggle('light');
+  document.querySelector('.theme-toggle').textContent =
+    document.body.classList.contains('light') ? '☀️' : '🌙';
+}
+
+function toggleMenu(el) {
+  const wasOpen = el.classList.contains('open');
+  document.querySelectorAll('.menu-top').forEach(m => m.classList.remove('open'));
+  if (!wasOpen) el.classList.add('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.menu-top'))
+    document.querySelectorAll('.menu-top').forEach(m => m.classList.remove('open'));
+});
+
+function copyCode(btn) {
+  const code = btn.closest('.code-block').querySelector('pre code');
+  navigator.clipboard.writeText(code.textContent);
+  btn.textContent = '✓ Kopiert';
+  setTimeout(() => btn.textContent = 'Kopieren', 1500);
+}
+</script>
+</body>
+</html>
