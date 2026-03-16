@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TCP Framework Guide — Transfer / Receiver / MSG</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #181b25;
+    --bg3: #1e2230;
+    --surface: #252a3a;
+    --border: #2e3448;
+    --text: #c9cdd8;
+    --text-dim: #6b7394;
+    --accent: #5de4a7;
+    --accent2: #3bc4f0;
+    --accent3: #f0a03b;
+    --red: #f05d5d;
+    --purple: #a78bfa;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --radius: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(15,17,23,.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 56px;
+    display: flex; align-items: center; gap: 1.5rem;
+  }
+  nav .logo { font-family: var(--mono); font-weight: 700; color: var(--accent); font-size: .9rem; letter-spacing: -.02em; white-space: nowrap; }
+  nav .links { display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; }
+  nav .links::-webkit-scrollbar { display: none; }
+  nav a { color: var(--text-dim); text-decoration: none; font-size: .8rem; font-weight: 500; padding: .35rem .7rem; border-radius: 6px; white-space: nowrap; transition: all .2s; }
+  nav a:hover, nav a.active { color: var(--accent); background: rgba(93,228,167,.08); }
+
+  /* ─── HERO ─── */
+  .hero {
+    padding: 8rem 2rem 4rem;
+    text-align: center;
+    background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(93,228,167,.07) 0%, transparent 70%);
+  }
+  .hero h1 { font-family: var(--mono); font-size: clamp(1.8rem,4vw,3rem); font-weight: 700; color: #fff; letter-spacing: -.03em; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { max-width: 600px; margin: 1rem auto 0; color: var(--text-dim); font-size: 1.05rem; }
+
+  /* ─── MAIN ─── */
+  main { max-width: 860px; margin: 0 auto; padding: 0 1.5rem 6rem; }
+
+  section { margin-top: 4rem; scroll-margin-top: 72px; }
+  section h2 {
+    font-family: var(--mono); font-size: 1.35rem; font-weight: 700; color: #fff;
+    display: flex; align-items: center; gap: .6rem; margin-bottom: 1.5rem;
+  }
+  section h2 .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 8px;
+    background: rgba(93,228,167,.12); color: var(--accent);
+    font-size: .85rem; font-weight: 700; flex-shrink: 0;
+  }
+
+  h3 { font-size: 1.05rem; color: var(--accent2); margin: 2rem 0 .75rem; font-weight: 600; }
+  h4 { font-size: .95rem; color: var(--accent3); margin: 1.5rem 0 .5rem; font-weight: 600; }
+
+  p { margin-bottom: 1rem; }
+
+  /* ─── CALLOUT ─── */
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: rgba(93,228,167,.05);
+    padding: 1rem 1.25rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    margin: 1.25rem 0;
+    font-size: .92rem;
+  }
+  .callout.warn { border-color: var(--accent3); background: rgba(240,160,59,.06); }
+  .callout.danger { border-color: var(--red); background: rgba(240,93,93,.06); }
+  .callout strong { color: #fff; }
+
+  /* ─── CODE ─── */
+  pre {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    overflow-x: auto;
+    margin: 1rem 0 1.5rem;
+    position: relative;
+  }
+  pre code { font-family: var(--mono); font-size: .82rem; line-height: 1.65; color: var(--text); }
+  code { font-family: var(--mono); font-size: .85em; background: var(--bg3); padding: .15em .4em; border-radius: 4px; color: var(--accent2); }
+
+  .kw { color: var(--purple); }
+  .ty { color: var(--accent2); }
+  .str { color: var(--accent); }
+  .cm { color: var(--text-dim); font-style: italic; }
+  .fn { color: var(--accent3); }
+  .num { color: var(--red); }
+
+  /* ─── DIAGRAM ─── */
+  .diagram {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    margin: 1.5rem 0;
+    display: flex; flex-direction: column; align-items: center; gap: 1rem;
+  }
+  .diagram .row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; justify-content: center; }
+  .box {
+    padding: .6rem 1.2rem;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: .82rem;
+    font-weight: 600;
+    text-align: center;
+    min-width: 100px;
+  }
+  .box.server { background: rgba(93,228,167,.15); color: var(--accent); border: 1px solid rgba(93,228,167,.3); }
+  .box.client { background: rgba(59,196,240,.15); color: var(--accent2); border: 1px solid rgba(59,196,240,.3); }
+  .box.msg { background: rgba(240,160,59,.15); color: var(--accent3); border: 1px solid rgba(240,160,59,.3); }
+  .arrow { color: var(--text-dim); font-size: 1.2rem; }
+
+  /* ─── STEP LIST ─── */
+  .steps { counter-reset: step; list-style: none; margin: 1rem 0 1.5rem; }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding: .75rem 0 .75rem 3rem;
+    border-left: 2px solid var(--border);
+    margin-left: .75rem;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute; left: -13px; top: .75rem;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--surface); border: 2px solid var(--accent);
+    color: var(--accent); font-family: var(--mono); font-size: .75rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .steps li:last-child { border-left-color: transparent; }
+
+  /* ─── TABS ─── */
+  .tabs { display: flex; gap: .25rem; margin-bottom: -1px; position: relative; z-index: 1; }
+  .tab-btn {
+    font-family: var(--mono); font-size: .78rem; font-weight: 600;
+    padding: .5rem 1rem; border: 1px solid transparent; border-radius: 8px 8px 0 0;
+    background: transparent; color: var(--text-dim); cursor: pointer; transition: all .2s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { background: var(--bg2); border-color: var(--border); border-bottom-color: var(--bg2); color: var(--accent); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ─── QUIZ ─── */
+  .quiz {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+  }
+  .quiz h4 { margin-top: 0; color: var(--purple); }
+  .quiz-btn {
+    display: block; width: 100%; text-align: left;
+    font-family: var(--sans); font-size: .88rem;
+    padding: .65rem 1rem; margin: .4rem 0;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); cursor: pointer; transition: all .2s;
+  }
+  .quiz-btn:hover { border-color: var(--accent2); }
+  .quiz-btn.correct { background: rgba(93,228,167,.15); border-color: var(--accent); color: var(--accent); }
+  .quiz-btn.wrong { background: rgba(240,93,93,.1); border-color: var(--red); color: var(--red); opacity: .7; }
+  .quiz-result { margin-top: .75rem; font-size: .88rem; font-weight: 600; display: none; }
+
+  /* ─── TOGGLE ─── */
+  .toggle-wrap { margin: 1rem 0; }
+  .toggle-header {
+    display: flex; align-items: center; gap: .5rem;
+    cursor: pointer; padding: .6rem .75rem;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius); font-size: .88rem; font-weight: 600; color: var(--text);
+    transition: all .2s;
+  }
+  .toggle-header:hover { border-color: var(--accent2); }
+  .toggle-header .chevron { transition: transform .2s; font-size: .7rem; color: var(--text-dim); }
+  .toggle-header.open .chevron { transform: rotate(90deg); }
+  .toggle-body { display: none; padding: 1rem .75rem; }
+  .toggle-body.open { display: block; }
+
+  /* ─── THEME TOGGLE ─── */
+  .theme-btn {
+    margin-left: auto;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text-dim); padding: .3rem .6rem; border-radius: 6px;
+    cursor: pointer; font-size: .85rem; transition: all .2s;
+  }
+  .theme-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ─── LIGHT THEME ─── */
+  body.light {
+    --bg: #f5f6fa;
+    --bg2: #fff;
+    --bg3: #ebedf5;
+    --surface: #e4e7f0;
+    --border: #d0d4e0;
+    --text: #3a3f52;
+    --text-dim: #7e849e;
+    --accent: #12945e;
+    --accent2: #1a7fb5;
+    --accent3: #c07818;
+    --red: #c93c3c;
+    --purple: #7c5cbf;
+  }
+  body.light nav { background: rgba(245,246,250,.9); }
+  body.light .hero h1 { color: #1a1e2e; }
+  body.light section h2 { color: #1a1e2e; }
+  body.light .callout strong { color: #1a1e2e; }
+
+  @media (max-width: 640px) {
+    .hero { padding: 6.5rem 1rem 2.5rem; }
+    main { padding: 0 1rem 4rem; }
+    section { margin-top: 2.5rem; }
+    nav .links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">&gt;_ TCP Framework</div>
+  <div class="links">
+    <a href="#ueberblick">Überblick</a>
+    <a href="#architektur">Architektur</a>
+    <a href="#msg">MSG</a>
+    <a href="#receiver">Receiver</a>
+    <a href="#transfer">Transfer</a>
+    <a href="#step-by-step">Step-by-Step</a>
+    <a href="#chat">Chat-App</a>
+    <a href="#spiel">Spiel</a>
+    <a href="#tipps">Tipps</a>
+    <a href="#quiz">Quiz</a>
+  </div>
+  <button class="theme-btn" onclick="document.body.classList.toggle('light');this.textContent=document.body.classList.contains('light')?'◐ Dark':'◑ Light'">◑ Light</button>
+</nav>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<div class="hero">
+  <h1>TCP Networking mit<br><span>Transfer / Receiver / MSG</span></h1>
+  <p>Wie du das Framework verstehst, einsetzt und für eigene Projekte wie Chat-Apps oder Spiele adaptierst — Schritt für Schritt.</p>
+</div>
+
+<main>
+
+<!-- ═══════════════════ 1 ÜBERBLICK ═══════════════════ -->
+<section id="ueberblick">
+  <h2><span class="num">1</span> Was ist das?</h2>
+  <p>Du hast 3 Dateien: <code>MSG.cs</code>, <code>Receiver.cs</code> und <code>Transfer.cs</code>. Zusammen bilden sie ein <strong>wiederverwendbares Mini-Framework</strong> für TCP-Netzwerkkommunikation in C#. Die Idee:</p>
+
+  <div class="callout">
+    <strong>Kernprinzip:</strong> Du schreibst nie direkt Socket-Code. Stattdessen befüllst du eine <code>MSG</code>-Klasse mit Daten, gibst sie an <code>Transfer.Send()</code>, und auf der anderen Seite kommt sie automatisch deserialisiert in <code>Receiver.ReceiveMessage()</code> an.
+  </div>
+
+  <p>Die Kommunikation läuft über <strong>XML-Serialisierung</strong> — jede MSG wird als XML-String über TCP geschickt, und am anderen Ende automatisch wieder zu einem C#-Objekt.</p>
+</section>
+
+<!-- ═══════════════════ 2 ARCHITEKTUR ═══════════════════ -->
+<section id="architektur">
+  <h2><span class="num">2</span> Architektur</h2>
+
+  <div class="diagram">
+    <div class="row">
+      <div class="box server">Server<br><small>(TcpListener)</small></div>
+      <div class="arrow">⟵ TCP ⟶</div>
+      <div class="box client">Client<br><small>(TcpClient)</small></div>
+    </div>
+    <div class="arrow">↕</div>
+    <div class="row">
+      <div class="box server">Transfer A</div>
+      <div class="arrow">— MSG →<br>← MSG —</div>
+      <div class="box client">Transfer B</div>
+    </div>
+    <div class="arrow">↕</div>
+    <div class="row">
+      <div class="box msg">Receiver<br><small>(deine App-Logik)</small></div>
+    </div>
+  </div>
+
+  <p>Jede Seite (Server & Client) hat ein <code>Transfer</code>-Objekt. Beide Seiten implementieren <code>Receiver</code>, um eingehende Nachrichten zu verarbeiten. Die <code>MSG</code>-Klasse ist der Umschlag für alle Daten.</p>
+
+  <div class="callout">
+    <strong>Wichtig:</strong> Beide Seiten (Server UND Client) verwenden dieselben 3 Klassen. Der einzige Unterschied ist, wer den <code>TcpClient</code> erstellt — beim Server kommt er vom <code>TcpListener.AcceptTcpClient()</code>, beim Client von <code>new TcpClient(ip, port)</code>.
+  </div>
+</section>
+
+<!-- ═══════════════════ 3 MSG ═══════════════════ -->
+<section id="msg">
+  <h2><span class="num">3</span> MSG — Die Nachricht</h2>
+  <p>Aktuell ist <code>MSG</code> leer. Das ist Absicht! Du fügst Properties hinzu, je nachdem was du brauchst:</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'msg-tabs')">Chat</button>
+    <button class="tab-btn" onclick="switchTab(this,'msg-tabs')">Spiel</button>
+    <button class="tab-btn" onclick="switchTab(this,'msg-tabs')">Allgemein</button>
+  </div>
+  <div id="msg-tabs">
+    <div class="tab-content active">
+<pre><code><span class="kw">public class</span> <span class="ty">MSG</span>
+{
+    <span class="kw">public string</span> Sender { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Text { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</code></pre>
+    </div>
+    <div class="tab-content">
+<pre><code><span class="kw">public class</span> <span class="ty">MSG</span>
+{
+    <span class="kw">public string</span> Action { <span class="kw">get</span>; <span class="kw">set</span>; }  <span class="cm">// "move", "attack", "join"</span>
+    <span class="kw">public int</span> X { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public int</span> Y { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Player { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</code></pre>
+    </div>
+    <div class="tab-content">
+<pre><code><span class="kw">public class</span> <span class="ty">MSG</span>
+{
+    <span class="kw">public string</span> Type { <span class="kw">get</span>; <span class="kw">set</span>; }  <span class="cm">// was für eine nachricht?</span>
+    <span class="kw">public string</span> Data { <span class="kw">get</span>; <span class="kw">set</span>; }  <span class="cm">// payload als string/json</span>
+}</code></pre>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <strong>Achtung:</strong> Die Properties müssen <code>public</code> mit <code>get; set;</code> sein — sonst kann der <code>XmlSerializer</code> sie nicht lesen/schreiben! Auch braucht die Klasse einen <strong>parameterlosen Konstruktor</strong> (ist implizit da, solange du keinen anderen definierst).
+  </div>
+</section>
+
+<!-- ═══════════════════ 4 RECEIVER ═══════════════════ -->
+<section id="receiver">
+  <h2><span class="num">4</span> Receiver — Dein Einstiegspunkt</h2>
+  <p>Das <code>Receiver</code>-Interface ist <strong>das Herzstück</strong> für deine Logik. Deine Form/Klasse implementiert es:</p>
+
+<pre><code><span class="kw">public partial class</span> <span class="ty">MainWindow</span> : <span class="ty">Window</span>, <span class="ty">Receiver</span>
+{
+    <span class="kw">public void</span> <span class="fn">ReceiveMessage</span>(<span class="ty">MSG</span> m, <span class="ty">Transfer</span> t)
+    {
+        <span class="cm">// hier kommt jede empfangene nachricht an!</span>
+        <span class="cm">// m = die nachricht, t = von welcher verbindung</span>
+    }
+
+    <span class="kw">public void</span> <span class="fn">TransferDisconnected</span>(<span class="ty">Transfer</span> t)
+    {
+        <span class="cm">// verbindung wurde getrennt</span>
+    }
+
+    <span class="kw">public void</span> <span class="fn">AddDebugInfo</span>(<span class="ty">Transfer</span> t, <span class="ty">String</span> m, <span class="kw">bool</span> sent)
+    {
+        <span class="cm">// debug-log: sent=true → gesendet, false → empfangen</span>
+    }
+}</code></pre>
+
+  <div class="callout">
+    <strong>Warum ist das <code>Transfer t</code>-Argument so wichtig?</strong> Am Server hast du mehrere Clients. Über <code>t</code> weißt du, <em>wer</em> die Nachricht geschickt hat, und kannst gezielt antworten mit <code>t.Send(antwort)</code>.
+  </div>
+
+  <h3>Die 3 Methoden im Überblick</h3>
+  <table style="width:100%; font-size:.88rem; border-collapse:collapse; margin:1rem 0;">
+    <tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:.5rem; font-family:var(--mono); color:var(--accent);">ReceiveMessage</td>
+      <td style="padding:.5rem;">Nachricht eingetroffen → hier reagierst du</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:.5rem; font-family:var(--mono); color:var(--red);">TransferDisconnected</td>
+      <td style="padding:.5rem;">Verbindung weg → Client aus Liste entfernen</td>
+    </tr>
+    <tr>
+      <td style="padding:.5rem; font-family:var(--mono); color:var(--text-dim);">AddDebugInfo</td>
+      <td style="padding:.5rem;">Debug-Log, optional — z.B. in eine TextBox schreiben</td>
+    </tr>
+  </table>
+</section>
+
+<!-- ═══════════════════ 5 TRANSFER ═══════════════════ -->
+<section id="transfer">
+  <h2><span class="num">5</span> Transfer — Was passiert unter der Haube?</h2>
+  <p>Du musst <code>Transfer</code> nicht ändern, aber verstehen was passiert:</p>
+
+  <h3>Konstruktor</h3>
+  <p>Bekommt einen <code>TcpClient</code> und deinen <code>Receiver</code>. Erstellt intern Reader/Writer auf dem Netzwerk-Stream.</p>
+
+  <h3>Start()</h3>
+  <p>Startet einen <strong>Hintergrund-Thread</strong>, der in einer Endlosschleife <code>ReadLine()</code> aufruft. Sobald ein komplettes <code>&lt;/MSG&gt;</code> erkannt wird, deserialisiert er das XML und ruft <code>receiver.ReceiveMessage()</code> auf.</p>
+
+  <h3>Send(MSG m)</h3>
+  <p>Serialisiert die MSG zu XML und schickt sie per <code>WriteLine()</code>. Einfach aufrufen — fertig.</p>
+
+  <h3>Stop()</h3>
+  <p>Beendet alles sauber: setzt <code>running = false</code>, schließt Stream/Reader/Writer/Client.</p>
+
+  <div class="callout warn">
+    <strong>Threading-Falle bei WPF/WinForms:</strong> <code>ReceiveMessage()</code> wird vom Hintergrund-Thread aufgerufen! UI-Zugriffe brauchen <code>Dispatcher.Invoke()</code> (WPF) oder <code>Invoke()</code> (WinForms):
+  </div>
+
+<pre><code><span class="kw">public void</span> <span class="fn">ReceiveMessage</span>(<span class="ty">MSG</span> m, <span class="ty">Transfer</span> t)
+{
+    <span class="cm">// WPF — immer Dispatcher verwenden!</span>
+    Dispatcher.<span class="fn">Invoke</span>(() =>
+    {
+        chatBox.Text += m.Sender + <span class="str">": "</span> + m.Text + <span class="str">"\n"</span>;
+    });
+}</code></pre>
+</section>
+
+<!-- ═══════════════════ 6 STEP BY STEP ═══════════════════ -->
+<section id="step-by-step">
+  <h2><span class="num">6</span> Step-by-Step: Neues Projekt aufsetzen</h2>
+
+  <ol class="steps">
+    <li>
+      <strong>MSG definieren</strong> — Überlege dir welche Daten du schicken willst. Füge public Properties mit get/set hinzu. Tipp: ein <code>string Type</code> Property ist praktisch um verschiedene Nachrichtenarten zu unterscheiden.
+    </li>
+    <li>
+      <strong>Receiver implementieren</strong> — Dein MainWindow/Form implementiert <code>Receiver</code>. Die 3 Methoden anlegen. Erstmal nur ein <code>MessageBox.Show()</code> in ReceiveMessage zum Testen.
+    </li>
+    <li>
+      <strong>Server-Seite: TcpListener starten</strong>
+<pre><code><span class="ty">TcpListener</span> listener = <span class="kw">new</span> <span class="ty">TcpListener</span>(<span class="ty">IPAddress</span>.Any, <span class="num">12345</span>);
+listener.<span class="fn">Start</span>();
+
+<span class="cm">// in eigenem thread!</span>
+<span class="ty">Thread</span> t = <span class="kw">new</span> <span class="ty">Thread</span>(() =>
+{
+    <span class="kw">while</span> (running)
+    {
+        <span class="ty">TcpClient</span> c = listener.<span class="fn">AcceptTcpClient</span>();
+        <span class="ty">Transfer</span> tr = <span class="kw">new</span> <span class="ty">Transfer</span>(c, <span class="kw">this</span>);
+        clients.<span class="fn">Add</span>(tr);  <span class="cm">// List&lt;Transfer&gt;</span>
+        tr.<span class="fn">Start</span>();
+    }
+});
+t.IsBackground = <span class="kw">true</span>;
+t.<span class="fn">Start</span>();</code></pre>
+    </li>
+    <li>
+      <strong>Client-Seite: Verbinden</strong>
+<pre><code><span class="ty">TcpClient</span> client = <span class="kw">new</span> <span class="ty">TcpClient</span>(<span class="str">"127.0.0.1"</span>, <span class="num">12345</span>);
+<span class="ty">Transfer</span> transfer = <span class="kw">new</span> <span class="ty">Transfer</span>(client, <span class="kw">this</span>);
+transfer.<span class="fn">Start</span>();</code></pre>
+    </li>
+    <li>
+      <strong>Nachrichten senden</strong>
+<pre><code><span class="ty">MSG</span> m = <span class="kw">new</span> <span class="ty">MSG</span>();
+m.Text = <span class="str">"Hallo!"</span>;
+m.Sender = <span class="str">"Max"</span>;
+transfer.<span class="fn">Send</span>(m);</code></pre>
+    </li>
+    <li>
+      <strong>In ReceiveMessage reagieren</strong> — Je nach <code>m.Type</code> oder Inhalt unterschiedliche Aktionen ausführen. Dispatcher nicht vergessen!
+    </li>
+  </ol>
+</section>
+
+<!-- ═══════════════════ 7 CHAT APP ═══════════════════ -->
+<section id="chat">
+  <h2><span class="num">7</span> Beispiel: Einfache Chat-App</h2>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'chat-tabs')">Server</button>
+    <button class="tab-btn" onclick="switchTab(this,'chat-tabs')">Client</button>
+    <button class="tab-btn" onclick="switchTab(this,'chat-tabs')">MSG</button>
+  </div>
+  <div id="chat-tabs">
+    <div class="tab-content active">
+<pre><code><span class="kw">public partial class</span> <span class="ty">ServerWindow</span> : <span class="ty">Window</span>, <span class="ty">Receiver</span>
+{
+    <span class="ty">List</span>&lt;<span class="ty">Transfer</span>&gt; clients = <span class="kw">new</span> <span class="ty">List</span>&lt;<span class="ty">Transfer</span>&gt;();
+    <span class="ty">TcpListener</span> listener;
+
+    <span class="kw">void</span> <span class="fn">StartServer</span>()
+    {
+        listener = <span class="kw">new</span> <span class="ty">TcpListener</span>(<span class="ty">IPAddress</span>.Any, <span class="num">5000</span>);
+        listener.<span class="fn">Start</span>();
+        <span class="kw">new</span> <span class="ty">Thread</span>(() =>
+        {
+            <span class="kw">while</span> (<span class="kw">true</span>)
+            {
+                <span class="kw">var</span> c = listener.<span class="fn">AcceptTcpClient</span>();
+                <span class="kw">var</span> t = <span class="kw">new</span> <span class="ty">Transfer</span>(c, <span class="kw">this</span>);
+                clients.<span class="fn">Add</span>(t);
+                t.<span class="fn">Start</span>();
+            }
+        }) { IsBackground = <span class="kw">true</span> }.<span class="fn">Start</span>();
+    }
+
+    <span class="kw">public void</span> <span class="fn">ReceiveMessage</span>(<span class="ty">MSG</span> m, <span class="ty">Transfer</span> t)
+    {
+        <span class="cm">// an alle weiterleiten (broadcast)</span>
+        <span class="kw">foreach</span> (<span class="kw">var</span> client <span class="kw">in</span> clients)
+            client.<span class="fn">Send</span>(m);
+    }
+
+    <span class="kw">public void</span> <span class="fn">TransferDisconnected</span>(<span class="ty">Transfer</span> t)
+    {
+        clients.<span class="fn">Remove</span>(t);
+    }
+
+    <span class="kw">public void</span> <span class="fn">AddDebugInfo</span>(<span class="ty">Transfer</span> t, <span class="ty">String</span> m, <span class="kw">bool</span> s) { }
+}</code></pre>
+    </div>
+    <div class="tab-content">
+<pre><code><span class="kw">public partial class</span> <span class="ty">ClientWindow</span> : <span class="ty">Window</span>, <span class="ty">Receiver</span>
+{
+    <span class="ty">Transfer</span> transfer;
+
+    <span class="kw">void</span> <span class="fn">Connect</span>()
+    {
+        <span class="kw">var</span> c = <span class="kw">new</span> <span class="ty">TcpClient</span>(<span class="str">"127.0.0.1"</span>, <span class="num">5000</span>);
+        transfer = <span class="kw">new</span> <span class="ty">Transfer</span>(c, <span class="kw">this</span>);
+        transfer.<span class="fn">Start</span>();
+    }
+
+    <span class="kw">void</span> <span class="fn">SendClick</span>(<span class="kw">object</span> s, <span class="ty">RoutedEventArgs</span> e)
+    {
+        <span class="kw">var</span> m = <span class="kw">new</span> <span class="ty">MSG</span>
+        {
+            Sender = nameBox.Text,
+            Text = inputBox.Text
+        };
+        transfer.<span class="fn">Send</span>(m);
+        inputBox.Text = <span class="str">""</span>;
+    }
+
+    <span class="kw">public void</span> <span class="fn">ReceiveMessage</span>(<span class="ty">MSG</span> m, <span class="ty">Transfer</span> t)
+    {
+        Dispatcher.<span class="fn">Invoke</span>(() =>
+        {
+            chatBox.Text += m.Sender + <span class="str">": "</span> + m.Text + <span class="str">"\n"</span>;
+        });
+    }
+
+    <span class="kw">public void</span> <span class="fn">TransferDisconnected</span>(<span class="ty">Transfer</span> t)
+    {
+        Dispatcher.<span class="fn">Invoke</span>(() =>
+            chatBox.Text += <span class="str">"[Verbindung getrennt]\n"</span>);
+    }
+
+    <span class="kw">public void</span> <span class="fn">AddDebugInfo</span>(<span class="ty">Transfer</span> t, <span class="ty">String</span> m, <span class="kw">bool</span> s) { }
+}</code></pre>
+    </div>
+    <div class="tab-content">
+<pre><code><span class="kw">public class</span> <span class="ty">MSG</span>
+{
+    <span class="kw">public string</span> Sender { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Text { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</code></pre>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Das Muster:</strong> Der Server ist ein <strong>Broadcast-Relay</strong> — er empfängt eine MSG und schickt sie an alle. Der Client zeigt an was reinkommt. Mehr braucht ein einfacher Chat nicht!
+  </div>
+</section>
+
+<!-- ═══════════════════ 8 SPIEL ═══════════════════ -->
+<section id="spiel">
+  <h2><span class="num">8</span> Beispiel: Multiplayer-Spiel</h2>
+  <p>Für ein Spiel brauchst du verschiedene Nachrichtentypen. Ein <code>Action</code>-Property in MSG ist der Trick:</p>
+
+<pre><code><span class="kw">public class</span> <span class="ty">MSG</span>
+{
+    <span class="kw">public string</span> Action { <span class="kw">get</span>; <span class="kw">set</span>; }  <span class="cm">// "join", "move", "attack", "chat"</span>
+    <span class="kw">public string</span> Player { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public int</span> X { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public int</span> Y { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Data { <span class="kw">get</span>; <span class="kw">set</span>; }   <span class="cm">// zusätzliche infos</span>
+}</code></pre>
+
+  <p>Im Server dann per <code>switch</code> reagieren:</p>
+
+<pre><code><span class="kw">public void</span> <span class="fn">ReceiveMessage</span>(<span class="ty">MSG</span> m, <span class="ty">Transfer</span> t)
+{
+    <span class="kw">switch</span> (m.Action)
+    {
+        <span class="kw">case</span> <span class="str">"join"</span>:
+            <span class="cm">// spieler registrieren, allen bescheid geben</span>
+            <span class="kw">var</span> welcome = <span class="kw">new</span> <span class="ty">MSG</span> { Action = <span class="str">"welcome"</span>, Data = <span class="str">"spielstand..."</span> };
+            t.<span class="fn">Send</span>(welcome);
+            <span class="kw">break</span>;
+        <span class="kw">case</span> <span class="str">"move"</span>:
+            <span class="cm">// position updaten, an alle broadcasten</span>
+            <span class="kw">foreach</span> (<span class="kw">var</span> c <span class="kw">in</span> clients) c.<span class="fn">Send</span>(m);
+            <span class="kw">break</span>;
+        <span class="kw">case</span> <span class="str">"attack"</span>:
+            <span class="cm">// server berechnet ergebnis → schickt result</span>
+            <span class="kw">break</span>;
+    }
+}</code></pre>
+
+  <div class="callout">
+    <strong>Goldene Regel für Spiele:</strong> Der <strong>Server entscheidet</strong> was gültig ist. Clients schicken nur <em>Absichten</em> ("ich will nach rechts"), der Server validiert und broadcastet das Ergebnis. So kann niemand cheaten.
+  </div>
+</section>
+
+<!-- ═══════════════════ 9 TIPPS ═══════════════════ -->
+<section id="tipps">
+  <h2><span class="num">9</span> Worauf es ankommt</h2>
+
+  <div class="toggle-wrap">
+    <div class="toggle-header" onclick="toggleSection(this)">
+      <span class="chevron">▶</span> <strong>1. Threading & Dispatcher</strong>
+    </div>
+    <div class="toggle-body">
+      <p>Das Wichtigste überhaupt: <code>ReceiveMessage()</code> läuft NICHT am UI-Thread. Jeder Zugriff auf UI-Elemente (TextBox, Label, ListBox…) braucht <code>Dispatcher.Invoke()</code> in WPF oder <code>this.Invoke()</code> in WinForms. Ohne das → Crash.</p>
+    </div>
+  </div>
+
+  <div class="toggle-wrap">
+    <div class="toggle-header" onclick="toggleSection(this)">
+      <span class="chevron">▶</span> <strong>2. MSG Properties = public + get/set</strong>
+    </div>
+    <div class="toggle-body">
+      <p>Der <code>XmlSerializer</code> kann nur public Properties mit getter UND setter lesen. Fields (<code>public string name;</code>) gehen NICHT. Auch private setter (<code>{ get; private set; }</code>) gehen nicht.</p>
+    </div>
+  </div>
+
+  <div class="toggle-wrap">
+    <div class="toggle-header" onclick="toggleSection(this)">
+      <span class="chevron">▶</span> <strong>3. Server braucht List&lt;Transfer&gt;</strong>
+    </div>
+    <div class="toggle-body">
+      <p>Der Server speichert jeden neuen Transfer in einer Liste. So kannst du an alle broadcasten oder gezielt an einzelne senden. Bei Disconnect aus der Liste entfernen!</p>
+    </div>
+  </div>
+
+  <div class="toggle-wrap">
+    <div class="toggle-header" onclick="toggleSection(this)">
+      <span class="chevron">▶</span> <strong>4. Listener in eigenem Thread</strong>
+    </div>
+    <div class="toggle-body">
+      <p><code>AcceptTcpClient()</code> blockiert, bis jemand connected. Das MUSS in einem eigenen Thread laufen, sonst friert die UI ein.</p>
+    </div>
+  </div>
+
+  <div class="toggle-wrap">
+    <div class="toggle-header" onclick="toggleSection(this)">
+      <span class="chevron">▶</span> <strong>5. Gleiche MSG auf beiden Seiten</strong>
+    </div>
+    <div class="toggle-body">
+      <p>Server und Client müssen <strong>exakt die gleiche MSG-Klasse</strong> haben (gleiche Properties, gleicher Namespace). Sonst schlägt die Deserialisierung fehl.</p>
+    </div>
+  </div>
+
+  <div class="callout danger">
+    <strong>Häufigster Fehler in der SA/Test-Situation:</strong> Vergessen, dass ReceiveMessage am falschen Thread läuft → <code>Dispatcher.Invoke()</code> vergessen → UI-Crash. Zweithäufigst: MSG-Properties nicht public get/set.
+  </div>
+</section>
+
+<!-- ═══════════════════ 10 QUIZ ═══════════════════ -->
+<section id="quiz">
+  <h2><span class="num">10</span> Schnell-Check</h2>
+
+  <div class="quiz" id="q1">
+    <h4>Frage 1: Warum braucht ReceiveMessage() einen Dispatcher.Invoke()?</h4>
+    <button class="quiz-btn" onclick="answer(this,false)">Weil der Server sonst abstürzt</button>
+    <button class="quiz-btn" onclick="answer(this,true)">Weil ReceiveMessage auf einem Hintergrund-Thread läuft und UI nur vom UI-Thread geändert werden darf</button>
+    <button class="quiz-btn" onclick="answer(this,false)">Weil XmlSerializer es verlangt</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="quiz" id="q2">
+    <h4>Frage 2: Was passiert, wenn ein MSG-Property <code>private set</code> hat?</h4>
+    <button class="quiz-btn" onclick="answer(this,false)">Funktioniert normal</button>
+    <button class="quiz-btn" onclick="answer(this,false)">Kompiliert nicht</button>
+    <button class="quiz-btn" onclick="answer(this,true)">XmlSerializer kann es nicht deserialisieren → Wert bleibt null/default</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="quiz" id="q3">
+    <h4>Frage 3: Woher weiß der Server, welcher Client die Nachricht geschickt hat?</h4>
+    <button class="quiz-btn" onclick="answer(this,true)">Über den Transfer-Parameter <code>t</code> in ReceiveMessage</button>
+    <button class="quiz-btn" onclick="answer(this,false)">Über die IP im MSG-Objekt</button>
+    <button class="quiz-btn" onclick="answer(this,false)">Gar nicht — der Server weiß das nie</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="quiz" id="q4">
+    <h4>Frage 4: Wie broadcastet der Server eine Nachricht an alle?</h4>
+    <button class="quiz-btn" onclick="answer(this,false)">transfer.SendAll(m)</button>
+    <button class="quiz-btn" onclick="answer(this,true)">foreach (var c in clients) c.Send(m);</button>
+    <button class="quiz-btn" onclick="answer(this,false)">listener.Broadcast(m)</button>
+    <div class="quiz-result"></div>
+  </div>
+
+  <div class="quiz" id="q5">
+    <h4>Frage 5: Was unterscheidet Server von Client bei diesem Framework?</h4>
+    <button class="quiz-btn" onclick="answer(this,false)">Sie verwenden verschiedene Transfer-Klassen</button>
+    <button class="quiz-btn" onclick="answer(this,false)">Der Server braucht kein Receiver-Interface</button>
+    <button class="quiz-btn" onclick="answer(this,true)">Nur wie der TcpClient entsteht — Server via Listener.AcceptTcpClient(), Client via new TcpClient(ip, port)</button>
+    <div class="quiz-result"></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+  // ─── TABS ───
+  function switchTab(btn, groupId) {
+    const group = document.getElementById(groupId);
+    const tabs = btn.parentElement.querySelectorAll('.tab-btn');
+    const contents = group.querySelectorAll('.tab-content');
+    const idx = [...tabs].indexOf(btn);
+    tabs.forEach(t => t.classList.remove('active'));
+    contents.forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    contents[idx]?.classList.add('active');
+  }
+
+  // ─── TOGGLE ───
+  function toggleSection(header) {
+    header.classList.toggle('open');
+    header.nextElementSibling.classList.toggle('open');
+  }
+
+  // ─── QUIZ ───
+  function answer(btn, correct) {
+    const quiz = btn.closest('.quiz');
+    if (quiz.dataset.answered) return;
+    quiz.dataset.answered = 'true';
+    const btns = quiz.querySelectorAll('.quiz-btn');
+    btns.forEach(b => {
+      b.style.pointerEvents = 'none';
+      if (b === btn) b.classList.add(correct ? 'correct' : 'wrong');
+    });
+    if (!correct) {
+      btns.forEach(b => { if (b.onclick.toString().includes('true')) b.classList.add('correct'); });
+    }
+    const result = quiz.querySelector('.quiz-result');
+    result.style.display = 'block';
+    result.style.color = correct ? 'var(--accent)' : 'var(--red)';
+    result.textContent = correct ? '✓ Richtig!' : '✗ Falsch — die richtige Antwort ist grün markiert.';
+  }
+
+  // ─── NAV HIGHLIGHT ───
+  const navLinks = document.querySelectorAll('nav a');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const link = document.querySelector(`nav a[href="#${e.target.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-80px 0px -60% 0px' });
+  document.querySelectorAll('section[id]').forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
