@@ -1,0 +1,39 @@
+﻿<Window x:Class="ChatApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ChatApp"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_Account">
+                <MenuItem Header="Change Name" Command="{Binding NameCommand}"></MenuItem>
+            </MenuItem>
+            <MenuItem Header="Rooms">
+                <MenuItem Header="Create" Command="{Binding RoomCommand}"/>
+                <MenuItem Command="{Binding JoinCommand}" Header="Join"/>
+            </MenuItem>
+        </Menu>
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Bottom">
+            <TextBox x:Name="inputBox" Height="20" Width="300" VerticalAlignment="Bottom" Margin="0,0,0,20"/>
+            <Button x:Name="SendBtn" Content="Send" Height="20" VerticalAlignment="Bottom" BorderThickness="1,1,1,1" Margin="0,0,0,20" Command="{Binding SendCommand}"></Button>
+        </StackPanel>
+        <ListBox ItemsSource="{Binding Path=MsgItems}">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel HorizontalAlignment="Stretch">
+                        <TextBlock Text="{Binding sender}" Background="{Binding color}" HorizontalAlignment="{Binding horiAllig}"/>
+                        <TextBlock Text="{Binding text}" Background="{Binding color}" HorizontalAlignment="{Binding horiAllig}"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</Window>
