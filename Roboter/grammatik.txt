@@ -1,0 +1,11 @@
+﻿<Programm> := <Action> {<Action>}
+<Action> := <Move> | <REPEAT> | <COLLECT> | <IF> | <Until>
+<Direction> := 'UP' | 'DOWN' | 'LEFT' | 'RIGHT'
+<Move> := 'MOVE' <Direction>
+<REPEAT> := 'REPEAT' <Number> '{' <Programm> '}'
+<COLLECT> := 'COLLECT'
+<IF> := 'IF' <Direction> <Letter> '{' <Programm> '}'
+<Until> := 'UNTIL' <Direction> 'IS-A' 'OBSTACLE' '{' <Programm> '}'
+<Number> := <Digit> {<Digit>}
+<Digit> := 0 | 1 | ...... | 9
+<Letter> := 'A' | 'B' | ... | 'Z'

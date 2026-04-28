@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:openbook.rheinwerk-verlag.de)"
+    ]
+  }
+}

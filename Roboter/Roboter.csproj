@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="AbcRobotCore.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="AbcRobotCore.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="AbcRobotCore">
+      <HintPath>..\..\..\Downloads\AbcRobotCore.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

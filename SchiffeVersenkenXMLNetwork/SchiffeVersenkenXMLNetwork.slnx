@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="SchiffeVersenkenClient\SchiffeVersenkenClient.csproj" />
-  <Project Path="SchiffeVersenkenServer\SchiffeVersenkenServer.csproj" />
-</Solution>

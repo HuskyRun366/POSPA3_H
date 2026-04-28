@@ -1,0 +1,9 @@
+﻿(s ∧ ¬(q ↔ r)) ⋁ (q → r) ↔ (p → (q ∧ r)) 
+
+Statement := Equivalenz
+Equivalenz := Implication {'=' Implication}
+Implication := Or ['>' Implication]
+Or := And {'|' And}
+And := Negotiation {'&' Negotiation}
+Negotiation := '!' Negotiation | Atom
+Atom := a-z | '(' Statement ')'

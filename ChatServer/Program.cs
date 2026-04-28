@@ -37,6 +37,7 @@ class Server : Receiver
     {
         Console.WriteLine("Server started");
         Server server = new Server();
+        //ThreadPool.QueueUserWorkItem(server.Start);
         server.Start();
         
     }

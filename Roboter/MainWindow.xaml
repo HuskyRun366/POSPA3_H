@@ -1,0 +1,22 @@
+﻿<Window x:Class="Roboter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Roboter"
+        mc:Ignorable="d"
+        xmlns:robotLib="clr-namespace:AbcRobotCore;assembly=AbcRobotCore"
+        Title="MainWindow" Height="450" Width="800">
+    <DockPanel LastChildFill="False">
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="Load Field" Click="MenuItem_Click">
+
+            </MenuItem>
+            <MenuItem Header="Start" Click="MenuItem_Click_1"/>
+        </Menu>
+        <robotLib:RobotField x:Name="RoboField" Width="579">
+
+        </robotLib:RobotField>
+        <TextBox x:Name="Box" MinHeight="600"  DockPanel.Dock="Bottom" AcceptsReturn="True" AcceptsTab="True"/>
+    </DockPanel>
+</Window>
